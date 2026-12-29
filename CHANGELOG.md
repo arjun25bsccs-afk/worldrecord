@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cbe12f5] - 2026-12-29 20:27:08 IST
+
+- **Progression**: `1c98693` --> `cbe12f5`
+- **Old Commit Hash**: `1c98693`
+- **New Commit Hash**: `cbe12f5`
+- **Timestamp (IST)**: `2026-12-29 20:27:08 IST`
+- **Commit Message**: `feat(tips): add negotiation tips screen`
+
+### Progression Summary
+Implemented M16 (Create negotiation tips screen) offline-first in Flutter with `material_ui` by adding `NegotiationTipsScreen` (`lib/screens/negotiation_tips_screen.dart`, standalone `Scaffold` + `AppTopBar` with title `Negotiation guide` / `Sample tips, pay bands & preparation`, or `embedded: true` body-only mode, never a sixth bottom-nav destination) plus three reusable widgets exported from `lib/widgets/negotiation_guide_cards.dart` via `lib/widgets/widgets.dart`: `NegotiationGuideTipCard` (category pill, priority label, optional bookmark `AppIconButton`, title, description, suggested script box, optional context note and applicability caption), `NegotiationMarketRangeCard` (segment label, median, `SalaryRangeBar` with the user's marker, full band text, `MarketIndicatorBadge`, estimated percentile and anchor advice, optional FX note) and `NegotiationPreparationCard` (step badge, title, detail, prompt box, optional done toggle).
+Added pure-Dart `lib/utils/negotiation_playbook.dart` (no Flutter imports): `NegotiationPlaybook.filterTips` (priority-descending order with stable tie-break, non-mutating, `all`/`research`/`compensation`/`timing`/`saved` categories, `saved` filtered by saved ids, `relevantOnly` applicability filtering by `applicableRoles`), `NegotiationPreparationItem`/`sampleNegotiationPreparation` (six preparation steps), `validateSalary`/`parseValidSalary` salary validation, `convertRange` offline INR/GBP/USD range conversion preserving metadata, `indicatorFor`/`vsMedianLabel`, `ordinal` and `anchorAdvice` posture text; the screen wires role/city/experience/company-size/currency filters, salary input with validation, below/median/above band presets, marker positioning against segment ranges via `SalaryRangeBar`, category chips (`neg-filter-chip-*`, with `Saved (n)`), tip cards with bookmark toggles and `onSavedTipsChanged` snapshot, preparation toggles with progress counter and reset, an offline note, and an `Open benchmark` CTA (label shortened from `Open full benchmark` to fit 320px) — the Benchmark entry-point button label was similarly shortened from `Full negotiation guide` to `Open guide`.
+Wired entry points without touching M10's five-tab shell: Home quick actions now push the M16 route through `DashboardScreen` `onOpenNegotiationTips` (standalone `DashboardScreen` still opens its tips sheet), `BenchmarkScreen` gained `onOpenNegotiationTips` with an `Open guide` button, and M16's `Open benchmark` button pops back and switches to the Benchmark tab in the shell.
+Added `test/negotiation_tips_screen_test.dart` (33 tests covering pure playbook logic, reusable card rendering and interactions, screen filters/presets/initial values/embedded mode/hooks, Home/Benchmark shell push-pop integration, standalone DashboardSheet preservation and zero-overflow sweeps in light and dark at `320x568`, `360x640`, `640x360`, `840x500`, `1280x800`). Pre-commit verification: `flutter analyze` (No issues found), `flutter test` (263/263 passed), `dart run test/models_smoke_test.dart` (passed, 22 sample objects / 8 models).
+
+### Keylogger Report
+The newest local log is `2026-12-29__20-03-47.log` (650 bytes, last written `2026-12-29 20:26:29 IST`, about 39 seconds before this commit's `20:27:08 IST` timestamp). Its content contains a `[Window: YouTube - at 2026-12-29T20:03:47]` focus marker with a `t` keystroke, `[Window: opencode - final app - Visual Studio Code - at 2026-12-29T20:10:33]` with Ctrl+B modifier bursts, `[Window: SOCS-Elite-WR-2027/25BCS007: Student repository - ARJUN MB - 25BCS007 - Google Chrome - at 2026-12-29T20:13:54]` with `co` and `uho` fragments plus backspaces, and `[Window: opencode - final app - Visual Studio Code - at 2026-12-29T20:26:17]` with a `c_[BACKSPACE]ommet[BACKSPACE][BACKSPACE]it` commit-fragment correction.
+Since the previous M15 changelog entry recorded 1,262 bytes at `19:42:13 IST`, the previous log `2026-12-29__19-02-54.log` grew by 870 bytes to 2,132 bytes with a `[Window: WhatsApp Beta - at 2026-12-29T19:58:04]` ctrl+c marker and trailing `[BACKSPACE]`/`/mocommit` corrections in the `[Window: opencode - final app - Visual Studio Code - at 2026-12-29T19:43:58]` commit-fragment line; the previous log `2026-12-29__18-01-53.log` remained unchanged at 1,539 bytes.
+No keystrokes in the available logs correspond to writing the M16 Dart source or test files, which were written directly by the coding agent; the only commit-related text present is the `commit` fragment matching the user's `commit` request.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [48754d0] - 2026-12-29 19:43:11 IST
 
 - **Progression**: `43153dc` --> `48754d0`
