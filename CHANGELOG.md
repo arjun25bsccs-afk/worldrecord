@@ -4,6 +4,29 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f726962] - 2026-12-29 18:51:19 IST
+
+- **Progression**: `adebdf6` --> `f726962`
+- **Old Commit Hash**: `adebdf6`
+- **New Commit Hash**: `f726962`
+- **Timestamp (IST)**: `2026-12-29 18:51:19 IST`
+- **Commit Message**: `feat(benchmark): add salary benchmark form and market comparison screen`
+
+### Progression Summary
+Implemented M11 (Create salary benchmark screen) and M12 (Create salary comparison screen) offline-first in Flutter with `material_ui`, reusing the navy/teal/white theme tokens and canonical `AppCard`, `AppButton`, `AppDropdownField`, `AppTextField.currency`, `SalaryRangeBar`, `AppTopBar` and `MarketBenchmark` components without altering M10's five-tab `MainNavigationScreen` shell or `CompareScreen`'s Offer A vs Offer B behavior.
+M11: built the single validated `Form` (`AutovalidateMode.onUserInteraction`) on `BenchmarkScreen` (`lib/screens/benchmark_screen.dart`) with Job role, City, Experience, Company size and Current annual salary fields backed by pure-Dart `BenchmarkFormValidators` (`lib/utils/benchmark_form_validators.dart`, covering required/selection checks, numeric parsing with comma separators, finite and `(0, 1,000,000,000)` bounds), sample preset cards from `sample_data.dart`, offline FX salary conversion when the city currency changes, `Run benchmark`, `Reset form` and preserved local snapshot saving and compare hooks.
+M12: added pure-Dart `lib/utils/salary_comparison.dart` (`MarketSalaryIndicator` with exact labels `Below market`, `Market range`, `Above market` classified against `SalaryRange.min`/`max`; `SalaryComparisonDimension`; `MarketRangeComparison`; `SalaryComparisonData` multi-dimension sample range lists normalized via fixed offline FX rates into the entered salary's currency; and continuous clamped 3-zone `SalaryComparisonTrack` math) plus two canonical widgets exported from `widgets.dart`: `MarketIndicatorBadge` (icon + text label + optional % vs median caption, never color alone) and `SalaryComparisonBar` (three labelled zones, median tick and salary marker).
+Added `SalaryComparisonScreen` (`lib/screens/salary_comparison_screen.dart`, standalone with `AppTopBar` or `embedded: true`) showing the user's salary with validated input, segment dropdowns, `Sample low` / `Sample mid` / `Sample high` quick fills and `Reset`, navy hero card, three highlighted indicator cards and a compare-across-market-ranges list (by job roles, cities, experience levels or company sizes) with tappable rows and tap-to-focus segment selection. Linked it from `BenchmarkScreen` (`Salary vs market ranges`, pre-filled with entered salary and segment) and `CompareScreen` (`Compare salary vs market ranges`, pre-filled with Offer A salary) via push routes with optional callback overrides.
+Added `test/benchmark_screen_test.dart` and `test/salary_comparison_screen_test.dart` and updated `test/main_navigation_screen_test.dart` for the M11 salary validation message (`flutter analyze` clean, all 149 `flutter test` tests passing including all five-tab shell tests, and `dart run test/models_smoke_test.dart` passing with 22 sample objects and 8 models).
+
+### Keylogger Report
+The newest local log is `2026-12-29__18-01-53.log` (1,445 bytes, last written `2026-12-29 18:50:38 IST`, about 41 seconds before this commit's `18:51:19 IST` timestamp).
+Since the previous M10 changelog entry recorded 662 bytes at `18:27:03 IST`, the file grew to 1,445 bytes with additional `[LCONTROL]` modifier presses, `bcommit` / `bco` / `b` fragments (including one `[BACKSPACE]` pair), `[LCONTROL]c` / `[LCONTROL]v` copy-paste sequences, and `[Window: ...]` focus markers for `WhatsApp Beta` (18:06:36, 18:26:55, 18:35:36, 18:50:38) and `opencode - final app - Visual Studio Code` (18:06:40, 18:27:01, plus Ctrl+V / Ctrl+B activity around 18:38:01). The tail ends with `[Window: WhatsApp Beta - at 2026-12-29T18:50:38]` and five `[LCONTROL]` presses plus `c`.
+No keystrokes in the available logs correspond to writing the M11/M12 Dart source or test files, which were written directly by the coding agent; the only commit-related text present is the short `commit` fragments typed around the user's commit request.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [59e2525] - 2026-12-29 18:27:45 IST
 
 - **Progression**: `43a993f` --> `59e2525`
