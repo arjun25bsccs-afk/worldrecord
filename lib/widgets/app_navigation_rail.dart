@@ -42,6 +42,8 @@ class AppNavigationRail extends StatelessWidget {
       leading: leading,
       trailing: trailing,
       backgroundColor: isDark ? AppColors.navy : AppColors.white,
+      minWidth: 96,
+      scrollable: true,
       indicatorColor:
           isDark ? AppColors.darkSurfaceElevated : AppColors.tealSoft,
       elevation: null,
@@ -65,7 +67,16 @@ class AppNavigationRail extends StatelessWidget {
           NavigationRailDestination(
             icon: item.buildIcon(selected: false),
             selectedIcon: item.buildIcon(selected: true),
-            label: Text(item.label),
+            label: extended
+                ? Text(item.label, maxLines: 1, softWrap: false)
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
           ),
       ],
     );

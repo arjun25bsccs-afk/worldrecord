@@ -5,18 +5,20 @@ import '../theme/theme.dart';
 import '../utils/currency_formatter.dart';
 import '../widgets/widgets.dart';
 
-/// Main Salary Scope dashboard built entirely from sample local data.
+/// Home dashboard tab content built entirely from sample local data.
 ///
 /// Sections on Home:
 /// 1. Welcome section (greeting, role/location pills, profile avatar).
 /// 2. Salary overview (`AppCard.hero` navy snapshot, range bar, stat tiles).
 /// 3. Quick actions (check pay, add local salary entry, tips, market ranges).
-/// 4. Navigation shortcuts (cards jumping to dashboard tabs / sheets).
+/// 4. Navigation shortcuts (cards jumping to shell tabs / local sheets).
 /// 5. Recent activity (sample `SalaryEntry` records, tappable for breakdown).
 ///
-/// Navigation chrome uses [AppBottomNav] on compact screens and
-/// [AppNavigationRail] on wide screens (`>= 840px`), both driven by the single
-/// [DashboardScreen.navItems] list.
+/// Bottom navigation is owned by `MainNavigationScreen`. Pass [embedded] as
+/// true when placed inside that shell so this widget renders only its
+/// scrollable Home body without a nested `Scaffold` or app bar; cross-tab
+/// actions are delegated through [onOpenBenchmark], [onOpenProfile] and
+/// [onOpenNegotiationTips].
 ///
 /// All defaults come from bundled models in `sample_data.dart`. No network
 /// requests or external storage are used.
@@ -27,7 +29,8 @@ class DashboardScreen extends StatefulWidget {
     this.greeting = 'Welcome back',
     this.benchmark,
     this.initialEntries,
-    this.initialNavIndex = 0,
+    this.embedded = false,
+    this.scrollController,
     this.onViewBenchmark,
     this.onActivityTap,
     this.onAddSalary,
@@ -35,9 +38,8 @@ class DashboardScreen extends StatefulWidget {
     this.onOpenNegotiationTips,
     this.onOpenSaved,
     this.onOpenProfile,
-    this.onOpenSettings,
-    this.onSignOut,
-    this.onDestinationSelected,
+    this.onOpenCompare,
+    this.onOpenTrends,
   });
 
   final String userName;
@@ -52,7 +54,13 @@ class DashboardScreen extends StatefulWidget {
   /// Optional initial activity entries (defaults to bundled sample entries).
   final List<SalaryEntry>? initialEntries;
 
-  final int initialNavIndex;
+  /// When true, renders only the Home scrollable body for embedding inside a
+  /// parent navigation shell's `Scaffold`.
+  final bool embedded;
+
+  /// Optional external scroll controller (used by the navigation shell for
+  /// scroll-position preservation and re-tap-to-top).
+  final ScrollController? scrollController;
 
   /// Custom handler for viewing benchmark/salary details. Defaults to an
   /// in-app detail bottom sheet using sample data.
@@ -69,35 +77,12 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback? onOpenNegotiationTips;
   final VoidCallback? onOpenSaved;
   final VoidCallback? onOpenProfile;
-  final VoidCallback? onOpenSettings;
-  final VoidCallback? onSignOut;
 
-  /// Called when the user taps a bottom-nav or navigation-rail destination.
-  final ValueChanged<int>? onDestinationSelected;
+  /// Optional handler for the Compare shortcut (defaults to a shell hint).
+  final VoidCallback? onOpenCompare;
 
-  /// Single destination list shared by [AppBottomNav] and [AppNavigationRail].
-  static const List<AppNavItem> navItems = <AppNavItem>[
-    AppNavItem(
-      label: 'Home',
-      icon: Icons.home_outlined,
-      selectedIcon: Icons.home_rounded,
-    ),
-    AppNavItem(
-      label: 'Explore',
-      icon: Icons.bar_chart_outlined,
-      selectedIcon: Icons.bar_chart_rounded,
-    ),
-    AppNavItem(
-      label: 'Tips',
-      icon: Icons.lightbulb_outline_rounded,
-      selectedIcon: Icons.lightbulb_rounded,
-    ),
-    AppNavItem(
-      label: 'Profile',
-      icon: Icons.person_outline_rounded,
-      selectedIcon: Icons.person_rounded,
-    ),
-  ];
+  /// Optional handler for the Trends shortcut (defaults to a shell hint).
+  final VoidCallback? onOpenTrends;
 
   static const String demoEmail = 'demo@salaryscope.app';
 
@@ -158,7 +143,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  static const double _railBreakpoint = 840;
   static const List<String> _monthShortNames = <String>[
     'Jan',
     'Feb',
@@ -174,7 +158,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     'Dec',
   ];
 
-  late int _selectedNavIndex;
   late final List<SalaryEntry> _entries;
   int _addedCount = 0;
 
@@ -183,23 +166,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedNavIndex = widget.initialNavIndex.clamp(
-      0,
-      DashboardScreen.navItems.length - 1,
-    );
     _entries = List<SalaryEntry>.of(
       widget.initialEntries ?? DashboardScreen.defaultRecentEntries(),
     );
-  }
-
-  void _selectTab(int index) {
-    if (_selectedNavIndex == index) return;
-    setState(() => _selectedNavIndex = index);
-  }
-
-  void _handleNavDestination(int index) {
-    setState(() => _selectedNavIndex = index);
-    widget.onDestinationSelected?.call(index);
   }
 
   String _initials(String name) {
@@ -291,7 +260,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       widget.onOpenBenchmark!();
       return;
     }
-    _selectTab(1);
+    _showSnackBar('Open the Benchmark tab for market salary ranges.');
   }
 
   void _handleNegotiationTips() {
@@ -299,7 +268,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       widget.onOpenNegotiationTips!();
       return;
     }
-    _selectTab(2);
+    _showNegotiationTipsSheet();
   }
 
   void _handleProfileShortcut() {
@@ -307,7 +276,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       widget.onOpenProfile!();
       return;
     }
-    _selectTab(3);
+    _showSnackBar('Open the Profile tab for profile settings.');
   }
 
   void _handleSavedShortcut() {
@@ -318,24 +287,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _showSavedEntriesSheet();
   }
 
-  void _handleSettings() {
-    if (widget.onOpenSettings != null) {
-      widget.onOpenSettings!();
+  void _handleCompareShortcut() {
+    if (widget.onOpenCompare != null) {
+      widget.onOpenCompare!();
       return;
     }
-    _showSnackBar('Settings are demo-only in this milestone.');
+    _showSnackBar('Open the Compare tab to compare two offers.');
   }
 
-  void _handleSignOut() {
-    if (widget.onSignOut != null) {
-      widget.onSignOut!();
+  void _handleTrendsShortcut() {
+    if (widget.onOpenTrends != null) {
+      widget.onOpenTrends!();
       return;
     }
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
-    } else {
-      _showSnackBar('Signed out of demo session.');
-    }
+    _showSnackBar('Open the Trends tab for salary trend charts.');
   }
 
   void _handleActivityTap(SalaryEntry entry) {
@@ -563,95 +528,80 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final bool isDark = Theme.of(context).brightness == Brightness.dark;
-        final bool useRail = constraints.maxWidth >= _railBreakpoint;
-        final AppTopBar topBar = AppTopBar(
-          title: 'Salary Scope',
-          automaticallyImplyLeading: false,
-          leading: Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.md),
-            child: AppLogoMark(size: 32, elevated: false),
-          ),
-          actions: <Widget>[
-            AppIconButton(
-              key: const Key('dashboard-notifications-button'),
-              icon: Icons.notifications_none_rounded,
-              tooltip: 'Notifications',
-              onPressed: () =>
-                  _showSnackBar('No new notifications in sample data.'),
+  Future<void> _showNegotiationTipsSheet() {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        final bool isDark =
+            Theme.of(sheetContext).brightness == Brightness.dark;
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.xl,
             ),
-            AppIconButton(
-              key: const Key('dashboard-settings-button'),
-              icon: Icons.settings_outlined,
-              tooltip: 'Settings',
-              onPressed: _handleSettings,
-            ),
-            AppSpacing.hGapXs,
-          ],
-        );
-
-        if (useRail) {
-          return Scaffold(
-            body: SafeArea(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  AppNavigationRail(
-                    items: DashboardScreen.navItems,
-                    selectedIndex: _selectedNavIndex,
-                    onSelected: _handleNavDestination,
+            child: Column(
+              key: const Key('dashboard-tips-sheet'),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'Negotiation tips',
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: isDark ? AppColors.white : AppColors.navy,
                   ),
-                  VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: isDark ? AppColors.darkBorder : AppColors.border,
+                ),
+                AppSpacing.vGapXxs,
+                Text(
+                  'Practical scripts from bundled sample guidance.',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: isDark
+                        ? AppColors.textSecondaryOnDark
+                        : AppColors.textSecondary,
                   ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        PreferredSize(
-                          preferredSize: topBar.preferredSize,
-                          child: topBar,
-                        ),
-                        Expanded(child: _buildTabBody(context)),
-                      ],
-                    ),
-                  ),
+                ),
+                AppSpacing.vGapMd,
+                for (int i = 0; i < sampleNegotiationTips.length; i++) ...<Widget>[
+                  if (i > 0) AppSpacing.vGapSm,
+                  NegotiationTipCard(tip: sampleNegotiationTips[i]),
                 ],
-              ),
+                AppSpacing.vGapLg,
+                AppButton.primary(
+                  key: const Key('dashboard-tips-close-button'),
+                  label: 'Close',
+                  isExpanded: true,
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                ),
+              ],
             ),
-          );
-        }
-
-        return Scaffold(
-          appBar: topBar,
-          body: SafeArea(top: false, child: _buildTabBody(context)),
-          bottomNavigationBar: AppBottomNav(
-            items: DashboardScreen.navItems,
-            selectedIndex: _selectedNavIndex,
-            onSelected: _handleNavDestination,
           ),
         );
       },
     );
   }
 
-  Widget _buildTabBody(BuildContext context) {
-    switch (_selectedNavIndex) {
-      case 1:
-        return _buildExploreTab(context);
-      case 2:
-        return _buildTipsTab(context);
-      case 3:
-        return _buildProfileTab(context);
-      default:
-        return _buildHomeTab(context);
+  @override
+  Widget build(BuildContext context) {
+    if (widget.embedded) {
+      return SafeArea(top: false, child: _buildHomeTab(context));
     }
+
+    return Scaffold(
+      appBar: const AppTopBar(
+        title: 'Salary Scope',
+        subtitle: 'Home overview',
+        automaticallyImplyLeading: false,
+        leading: Padding(
+          padding: EdgeInsets.only(left: AppSpacing.md),
+          child: AppLogoMark(size: 32, elevated: false),
+        ),
+      ),
+      body: SafeArea(top: false, child: _buildHomeTab(context)),
+    );
   }
 
   Widget _buildHomeTab(BuildContext context) {
@@ -662,6 +612,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return SingleChildScrollView(
       key: const Key('dashboard-home-scroll'),
+      controller: widget.scrollController,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
@@ -705,6 +656,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
               title: 'Benchmark explorer',
               subtitle: 'Role and city pay bands',
               onTap: _handleMarketRanges,
+            ),
+            _ShortcutData(
+              key: const Key('dashboard-shortcut-compare'),
+              icon: Icons.compare_arrows_rounded,
+              title: 'Compare offers',
+              subtitle: 'Side-by-side package totals',
+              onTap: _handleCompareShortcut,
+            ),
+            _ShortcutData(
+              key: const Key('dashboard-shortcut-trends'),
+              icon: Icons.trending_up_rounded,
+              title: 'Market trends',
+              subtitle: 'Salary growth over time',
+              onTap: _handleTrendsShortcut,
             ),
             _ShortcutData(
               key: const Key('dashboard-shortcut-tips'),
@@ -1014,275 +979,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildExploreTab(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color titleColor = isDark ? AppColors.white : AppColors.navy;
-    final Color bodyColor =
-        isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
-
-    const List<_RangeSampleData> samples = <_RangeSampleData>[
-      _RangeSampleData(
-        title: 'Flutter Developer',
-        subtitle: 'Bengaluru · 3–5 years',
-        range: sampleInrRange,
-        marker: 1640000,
-      ),
-      _RangeSampleData(
-        title: 'Senior Backend Engineer',
-        subtitle: 'Remote · Annual USD',
-        range: sampleUsdRange,
-        marker: 160000,
-      ),
-      _RangeSampleData(
-        title: 'Product Designer',
-        subtitle: 'London · Annual GBP',
-        range: SalaryRange(
-          min: 58000,
-          max: 96000,
-          median: 76000,
-          currency: 'GBP',
-          sampleSize: 62,
-        ),
-        marker: 72000,
-      ),
-    ];
-
-    return SingleChildScrollView(
-      key: const Key('dashboard-explore-tab'),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'Market salary ranges',
-            style: AppTypography.headlineSmall.copyWith(color: titleColor),
-          ),
-          AppSpacing.vGapXxs,
-          Text(
-            'Sample salary bands across roles and locations (local data only).',
-            style: AppTypography.bodyMedium.copyWith(color: bodyColor),
-          ),
-          AppSpacing.vGapLg,
-          for (int i = 0; i < samples.length; i++) ...<Widget>[
-            if (i > 0) AppSpacing.vGapMd,
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    samples[i].title,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: titleColor,
-                    ),
-                  ),
-                  AppSpacing.vGapXxs,
-                  Text(
-                    '${samples[i].subtitle} · ${samples[i].range.sampleSize} samples',
-                    style: AppTypography.bodySmall.copyWith(color: bodyColor),
-                  ),
-                  AppSpacing.vGapMd,
-                  SalaryRangeBar(
-                    range: samples[i].range,
-                    markerValue: samples[i].marker,
-                  ),
-                ],
-              ),
-            ),
-          ],
-          AppSpacing.vGapLg,
-          AppButton.primary(
-            label: 'Back to home',
-            isExpanded: true,
-            onPressed: () => _selectTab(0),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTipsTab(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color titleColor = isDark ? AppColors.white : AppColors.navy;
-    final Color bodyColor =
-        isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
-
-    return SingleChildScrollView(
-      key: const Key('dashboard-tips-tab'),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'Negotiation tips',
-            style: AppTypography.headlineSmall.copyWith(color: titleColor),
-          ),
-          AppSpacing.vGapXxs,
-          Text(
-            'Practical scripts from bundled sample guidance.',
-            style: AppTypography.bodyMedium.copyWith(color: bodyColor),
-          ),
-          AppSpacing.vGapLg,
-          for (final NegotiationTip tip in sampleNegotiationTips) ...<Widget>[
-            AppCard(
-              variant: tip.priority >= 5
-                  ? AppCardVariant.accent
-                  : AppCardVariant.standard,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    tip.category.toUpperCase(),
-                    style: AppTypography.labelSmall.copyWith(
-                      color: isDark ? AppColors.tealLight : AppColors.tealDark,
-                    ),
-                  ),
-                  AppSpacing.vGapXxs,
-                  Text(
-                    tip.title,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: titleColor,
-                    ),
-                  ),
-                  AppSpacing.vGapXs,
-                  Text(
-                    tip.description,
-                    style: AppTypography.bodyMedium.copyWith(color: bodyColor),
-                  ),
-                  AppSpacing.vGapSm,
-                  Container(
-                    width: double.infinity,
-                    padding: AppSpacing.cardPaddingCompact,
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.navyDark : AppColors.white,
-                      borderRadius: AppRadii.radiusMd,
-                      border: Border.all(
-                        color: isDark ? AppColors.darkBorder : AppColors.border,
-                      ),
-                    ),
-                    child: SelectableText(
-                      '"${tip.suggestedScript}"',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: titleColor,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            AppSpacing.vGapMd,
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfileTab(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color titleColor = isDark ? AppColors.white : AppColors.navy;
-    final Color bodyColor =
-        isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
-
-    return SingleChildScrollView(
-      key: const Key('dashboard-profile-tab'),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'Profile & privacy',
-            style: AppTypography.headlineSmall.copyWith(color: titleColor),
-          ),
-          AppSpacing.vGapXxs,
-          Text(
-            'Demo profile backed by local sample data only.',
-            style: AppTypography.bodyMedium.copyWith(color: bodyColor),
-          ),
-          AppSpacing.vGapLg,
-          AppCard(
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkSurfaceElevated
-                        : AppColors.tealSoft,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      _initials(widget.userName),
-                      style: AppTypography.titleLarge.copyWith(
-                        color:
-                            isDark ? AppColors.tealLight : AppColors.tealDark,
-                      ),
-                    ),
-                  ),
-                ),
-                AppSpacing.hGapMd,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        widget.userName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleMedium.copyWith(
-                          color: titleColor,
-                        ),
-                      ),
-                      Text(
-                        DashboardScreen.demoEmail,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: bodyColor,
-                        ),
-                      ),
-                      Text(
-                        _benchmark.entry.role.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: bodyColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          AppSpacing.vGapMd,
-          AppCard.accent(
-            child: Text(
-              'Offline-first: Salary Scope keeps sample benchmarks on this '
-              'device. No personal data is uploaded.',
-              style: AppTypography.bodyMedium.copyWith(
-                color: isDark ? AppColors.white : AppColors.navy,
-              ),
-            ),
-          ),
-          AppSpacing.vGapLg,
-          AppButton.outlined(
-            label: 'App settings',
-            isExpanded: true,
-            onPressed: _handleSettings,
-          ),
-          AppSpacing.vGapSm,
-          AppButton.primary(
-            key: const Key('dashboard-sign-out-button'),
-            label: 'Sign out',
-            isExpanded: true,
-            onPressed: _handleSignOut,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -1678,18 +1374,4 @@ class _AmountRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RangeSampleData {
-  const _RangeSampleData({
-    required this.title,
-    required this.subtitle,
-    required this.range,
-    required this.marker,
-  });
-
-  final String title;
-  final String subtitle;
-  final SalaryRange range;
-  final double marker;
 }

@@ -64,9 +64,12 @@ class AppDropdownField<T> extends StatelessWidget {
                   Icon(option.leadingIcon, size: 20),
                   const SizedBox(width: 12),
                 ],
-                Text(
-                  option.label,
-                  overflow: TextOverflow.ellipsis,
+                Flexible(
+                  child: Text(
+                    option.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

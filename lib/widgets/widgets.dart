@@ -19,4 +19,6 @@ export 'app_page_indicator.dart';
 export 'app_skeleton.dart';
 export 'app_text_field.dart';
 export 'app_top_bar.dart';
+export 'negotiation_tip_card.dart';
 export 'salary_range_bar.dart';
+export 'trend_bar_chart.dart';

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'navigation/app_routes.dart';
-import 'screens/dashboard_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/main_navigation_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
@@ -16,11 +16,11 @@ void main() {
 /// Root widget for Salary Scope.
 ///
 /// Startup flow:
-/// [SplashScreen] -> [OnboardingScreen] -> [LoginScreen] -> [DashboardScreen].
+/// [SplashScreen] -> [OnboardingScreen] -> [LoginScreen] -> [MainNavigationScreen].
 ///
 /// Onboarding is pushed onto splash (splash replaces itself), onboarding
 /// completion pushes login so Back can return to onboarding, and login
-/// replaces itself with [postLoginBuilder] (defaulting to [DashboardScreen])
+/// replaces itself with [postLoginBuilder] (defaulting to [MainNavigationScreen])
 /// on sign-in so Back does not return to the login form. Pass
 /// [postSplashBuilder] or [postLoginBuilder] to override those destinations.
 class SalaryScopeApp extends StatelessWidget {
@@ -38,7 +38,7 @@ class SalaryScopeApp extends StatelessWidget {
   final Duration? splashDuration;
 
   /// Custom destination after a successful login. Defaults to
-  /// [DashboardScreen] backed by bundled sample local data.
+  /// [MainNavigationScreen] (Home, Benchmark, Compare, Trends, Profile).
   final WidgetBuilder? postLoginBuilder;
 
   @override
@@ -101,7 +101,7 @@ class SalaryScopeApp extends StatelessWidget {
   }
 
   Widget _buildDashboard(BuildContext context) {
-    return DashboardScreen(
+    return MainNavigationScreen(
       onSignOut: () {
         Navigator.of(context).pushAndRemoveUntil<void>(
           AppPageRoutes.fade<void>(

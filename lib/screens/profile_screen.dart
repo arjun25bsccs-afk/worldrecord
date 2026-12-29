@@ -1,0 +1,347 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/theme.dart';
+import '../utils/currency_formatter.dart';
+import '../utils/market_benchmark.dart';
+import '../widgets/widgets.dart';
+
+/// Profile tab: demo identity card, local-only preferences, privacy notice and
+/// Sign out.
+///
+/// All toggles and dropdown selections are session-local (in memory) and are
+/// preserved across tab switches by the shell's `IndexedStack`.
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({
+    super.key,
+    this.scrollController,
+    this.userName = 'Arjun',
+    this.email = demoEmail,
+    this.onSignOut,
+  });
+
+  static const String demoEmail = 'demo@salaryscope.app';
+
+  final ScrollController? scrollController;
+  final String userName;
+  final String email;
+  final VoidCallback? onSignOut;
+
+  static String initialsFor(String name) {
+    final List<String> parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((String part) => part.isNotEmpty)
+        .toList(growable: false);
+    if (parts.isEmpty) return 'SS';
+    if (parts.length == 1) {
+      final String p = parts.first;
+      return (p.length >= 2 ? p.substring(0, 2) : p).toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _anonymousSharing = false;
+  bool _payAlerts = true;
+  String _preferredCurrency = 'INR';
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _resetPreferences() {
+    setState(() {
+      _anonymousSharing = false;
+      _payAlerts = true;
+      _preferredCurrency = 'INR';
+    });
+    _showSnackBar('Demo preferences reset to defaults.');
+  }
+
+  void _handleSignOut() {
+    if (widget.onSignOut != null) {
+      widget.onSignOut!();
+      return;
+    }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      _showSnackBar('Signed out of demo session.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color titleColor = isDark ? AppColors.white : AppColors.navy;
+    final Color bodyColor =
+        isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
+    final Color accentText =
+        isDark ? AppColors.tealLight : AppColors.tealDark;
+
+    final double previewAmount = MarketBenchmark.convert(
+      1650000,
+      'INR',
+      _preferredCurrency,
+    );
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        controller: widget.scrollController,
+        key: const Key('profile-scroll'),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              'Your demo profile',
+              style: AppTypography.headlineSmall.copyWith(color: titleColor),
+            ),
+            AppSpacing.vGapXxs,
+            Text(
+              'Manage local preferences and session controls.',
+              style: AppTypography.bodyMedium.copyWith(color: bodyColor),
+            ),
+            AppSpacing.vGapMd,
+
+            // Identity card
+            AppCard(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.darkSurfaceElevated
+                          : AppColors.tealSoft,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.teal.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      ProfileScreen.initialsFor(widget.userName),
+                      style: AppTypography.titleLarge.copyWith(
+                        color: accentText,
+                      ),
+                    ),
+                  ),
+                  AppSpacing.hGapMd,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          widget.userName,
+                          key: const Key('profile-name-text'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.titleMedium.copyWith(
+                            color: titleColor,
+                          ),
+                        ),
+                        AppSpacing.vGapXxs,
+                        Text(
+                          widget.email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: bodyColor,
+                          ),
+                        ),
+                        AppSpacing.vGapXs,
+                        Text(
+                          'Demo account · Offline only',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: accentText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            AppSpacing.vGapMd,
+
+            // Preferences
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Preferences',
+                    style: AppTypography.titleMedium.copyWith(
+                      color: titleColor,
+                    ),
+                  ),
+                  AppSpacing.vGapXxs,
+                  Text(
+                    'Kept in memory for this demo session.',
+                    style: AppTypography.bodySmall.copyWith(color: bodyColor),
+                  ),
+                  AppSpacing.vGapXs,
+                  SwitchListTile(
+                    key: const Key('profile-sharing-switch'),
+                    value: _anonymousSharing,
+                    onChanged: (bool value) {
+                      setState(() => _anonymousSharing = value);
+                    },
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text(
+                      'Anonymous salary sharing',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: titleColor,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Demo toggle only · nothing is uploaded',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: bodyColor,
+                      ),
+                    ),
+                  ),
+                  Divider(
+                    height: AppSpacing.md,
+                    color: isDark ? AppColors.darkBorder : AppColors.border,
+                  ),
+                  SwitchListTile(
+                    key: const Key('profile-alerts-switch'),
+                    value: _payAlerts,
+                    onChanged: (bool value) {
+                      setState(() => _payAlerts = value);
+                    },
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text(
+                      'Pay insights & alerts',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: titleColor,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Local reminders when sample bands shift',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: bodyColor,
+                      ),
+                    ),
+                  ),
+                  AppSpacing.vGapMd,
+                  KeyedSubtree(
+                    key: const Key('profile-currency-dropdown'),
+                    child: AppDropdownField<String>(
+                      key: ValueKey<String>(
+                        'profile-currency-$_preferredCurrency',
+                      ),
+                      label: 'Preferred currency',
+                      initialValue: _preferredCurrency,
+                      options: <AppDropdownOption<String>>[
+                        for (final String code
+                            in MarketBenchmark.supportedCurrencies)
+                          AppDropdownOption<String>(
+                            value: code,
+                            label: code,
+                          ),
+                      ],
+                      onChanged: (String? value) {
+                        if (value != null) {
+                          setState(() => _preferredCurrency = value);
+                        }
+                      },
+                    ),
+                  ),
+                  AppSpacing.vGapXs,
+                  Container(
+                    key: const Key('profile-currency-preview'),
+                    padding: AppSpacing.cardPaddingCompact,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.darkSurfaceElevated
+                          : AppColors.surfaceSubtle,
+                      borderRadius: AppRadii.radiusMd,
+                    ),
+                    child: Text(
+                      'Sample median preview: ${CurrencyFormatter.full(previewAmount.roundToDouble(), _preferredCurrency)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(color: titleColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            AppSpacing.vGapMd,
+
+            // Privacy card
+            AppCard.accent(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.shield_outlined,
+                        size: AppSpacing.iconSm,
+                        color: accentText,
+                      ),
+                      AppSpacing.hGapXs,
+                      Expanded(
+                        child: Text(
+                          'Offline-first privacy',
+                          style: AppTypography.titleMedium.copyWith(
+                            color: titleColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vGapXs,
+                  Text(
+                    'Benchmarks, comparisons and profile preferences in this demo stay on this device. No salary details are uploaded and no emails are sent.',
+                    style: AppTypography.bodyMedium.copyWith(color: bodyColor),
+                  ),
+                ],
+              ),
+            ),
+            AppSpacing.vGapLg,
+
+            AppButton.outlined(
+              key: const Key('profile-reset-button'),
+              label: 'Reset defaults',
+              isExpanded: true,
+              onPressed: _resetPreferences,
+            ),
+            AppSpacing.vGapSm,
+            AppButton.primary(
+              key: const Key('profile-sign-out-button'),
+              label: 'Sign out',
+              icon: Icons.logout_rounded,
+              isExpanded: true,
+              onPressed: _handleSignOut,
+            ),
+            AppSpacing.vGapMd,
+          ],
+        ),
+      ),
+    );
+  }
+}

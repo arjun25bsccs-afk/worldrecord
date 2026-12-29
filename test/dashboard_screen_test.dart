@@ -3,6 +3,7 @@ import 'package:salary_scope/main.dart';
 import 'package:salary_scope/models/models.dart';
 import 'package:salary_scope/screens/dashboard_screen.dart';
 import 'package:salary_scope/screens/login_screen.dart';
+import 'package:salary_scope/screens/main_navigation_screen.dart';
 import 'package:salary_scope/screens/onboarding_screen.dart';
 import 'package:salary_scope/theme/theme.dart';
 import 'package:salary_scope/utils/currency_formatter.dart';
@@ -131,8 +132,9 @@ void main() {
         await tester.pumpWidget(_wrap(const DashboardScreen()));
         await tester.pumpAndSettle();
 
-        // Chrome: compact bottom nav from shared items, no rail.
-        expect(find.byType(AppBottomNav), findsOneWidget);
+        // Standalone DashboardScreen renders Home chrome only; bottom nav is
+        // owned by MainNavigationScreen (M10).
+        expect(find.byType(AppBottomNav), findsNothing);
         expect(find.byType(AppNavigationRail), findsNothing);
         expect(find.byType(AppTopBar), findsOneWidget);
 
@@ -168,6 +170,8 @@ void main() {
         // 4. Navigation shortcuts.
         expect(find.text('Navigation shortcuts'), findsOneWidget);
         expect(find.text('Benchmark explorer'), findsOneWidget);
+        expect(find.text('Compare offers'), findsWidgets);
+        expect(find.text('Market trends'), findsOneWidget);
         expect(find.text('Negotiation guide'), findsOneWidget);
         expect(find.text('Saved salary entries'), findsOneWidget);
         expect(find.text('Profile & privacy'), findsOneWidget);
@@ -366,55 +370,32 @@ void main() {
       expect(find.byKey(const Key('dashboard-detail-sheet')), findsNothing);
     });
 
-    testWidgets('shortcuts and quick actions navigate locally',
+    testWidgets('Get tips opens tips bottom sheet and Saved opens saved sheet',
         (WidgetTester tester) async {
-      final List<int> navEvents = <int>[];
       _setViewSize(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrap(
-          DashboardScreen(
-            onDestinationSelected: navEvents.add,
-          ),
-        ),
-      );
+      await tester.pumpWidget(_wrap(const DashboardScreen()));
       await tester.pumpAndSettle();
 
-      // Quick action Get tips -> Tips tab.
+      // Quick action Get tips -> tips bottom sheet with shared tip cards.
       await _tapVisible(
         tester,
         find.byKey(const Key('dashboard-quick-get-tips')),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dashboard-tips-tab')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard-tips-sheet')), findsOneWidget);
       expect(find.text('Negotiation tips'), findsOneWidget);
       expect(find.text('Anchor on the market median'), findsOneWidget);
       expect(find.byType(SelectableText), findsNWidgets(3));
+      expect(tester.takeException(), isNull);
 
-      // Bottom nav Explore -> Explore tab (not fired for programmatic tab jumps).
-      await tester.tap(find.text('Explore'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dashboard-explore-tab')), findsOneWidget);
-      expect(find.text('Market salary ranges'), findsOneWidget);
-      expect(navEvents, <int>[1]);
-
-      // Back to home button returns to Home tab.
-      await _tapVisible(tester, find.text('Back to home'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dashboard-home-scroll')), findsOneWidget);
-
-      // Market ranges quick action -> Explore tab via shortcut too.
       await _tapVisible(
         tester,
-        find.byKey(const Key('dashboard-shortcut-explore')),
+        find.byKey(const Key('dashboard-tips-close-button')),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dashboard-explore-tab')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard-tips-sheet')), findsNothing);
 
-      // Return home via bottom nav, then Saved shortcut opens saved sheet.
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
-      expect(navEvents, <int>[1, 0]);
-
+      // Saved shortcut opens saved sheet.
       await _tapVisible(
         tester,
         find.byKey(const Key('dashboard-shortcut-saved')),
@@ -431,7 +412,8 @@ void main() {
       int tipTaps = 0;
       int savedTaps = 0;
       int profileTaps = 0;
-      int settingsTaps = 0;
+      int compareTaps = 0;
+      int trendsTaps = 0;
 
       await tester.pumpWidget(
         _wrap(
@@ -440,7 +422,8 @@ void main() {
             onOpenNegotiationTips: () => tipTaps++,
             onOpenSaved: () => savedTaps++,
             onOpenProfile: () => profileTaps++,
-            onOpenSettings: () => settingsTaps++,
+            onOpenCompare: () => compareTaps++,
+            onOpenTrends: () => trendsTaps++,
           ),
         ),
       );
@@ -464,80 +447,30 @@ void main() {
       );
       await _tapVisible(
         tester,
-        find.byKey(const Key('dashboard-settings-button')),
+        find.byKey(const Key('dashboard-shortcut-compare')),
+      );
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('dashboard-shortcut-trends')),
+      );
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('dashboard-welcome-avatar')),
       );
 
       expect(benchmarkTaps, 1);
       expect(tipTaps, 1);
       expect(savedTaps, 1);
-      expect(profileTaps, 1);
-      expect(settingsTaps, 1);
-      // Still on home tab because custom callbacks handled navigation.
+      expect(profileTaps, 2); // shortcut + welcome avatar
+      expect(compareTaps, 1);
+      expect(trendsTaps, 1);
+      expect(find.byKey(const Key('dashboard-tips-sheet')), findsNothing);
       expect(find.byKey(const Key('dashboard-home-scroll')), findsOneWidget);
-    });
-
-    testWidgets(
-        'avatar opens Profile tab, notifications show snackbar, and '
-        'sign out invokes callback', (WidgetTester tester) async {
-      int signOuts = 0;
-      _setViewSize(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrap(DashboardScreen(onSignOut: () => signOuts++)),
-      );
-      await tester.pumpAndSettle();
-
-      await _tapVisible(
-        tester,
-        find.byKey(const Key('dashboard-notifications-button')),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.text('No new notifications in sample data.'),
-        findsOneWidget,
-      );
-
-      await _tapVisible(
-        tester,
-        find.byKey(const Key('dashboard-welcome-avatar')),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dashboard-profile-tab')), findsOneWidget);
-      expect(find.text('demo@salaryscope.app'), findsOneWidget);
-
-      await _tapVisible(
-        tester,
-        find.byKey(const Key('dashboard-sign-out-button')),
-      );
-      expect(signOuts, 1);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('wide layout uses AppNavigationRail from shared nav items',
-        (WidgetTester tester) async {
-      _setViewSize(tester, const Size(1280, 800));
-      final List<int> selected = <int>[];
-      await tester.pumpWidget(
-        _wrap(DashboardScreen(onDestinationSelected: selected.add)),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(AppNavigationRail), findsOneWidget);
-      expect(find.byType(AppBottomNav), findsNothing);
-
-      await tester.tap(find.text('Tips'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dashboard-tips-tab')), findsOneWidget);
-      expect(selected, <int>[2]);
-
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('dashboard-home-scroll')), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   });
 
   group('DashboardScreen theming and responsiveness', () {
-    testWidgets('dark theme styles welcome title and supports all tabs/sheets',
+    testWidgets('dark theme styles welcome title and opens sheets cleanly',
         (WidgetTester tester) async {
       _setViewSize(tester, const Size(390, 844));
       await tester.pumpWidget(
@@ -561,16 +494,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      for (final String label in <String>[
-        'Explore',
-        'Tips',
-        'Profile',
-        'Home'
-      ]) {
-        await tester.tap(find.text(label));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'tab $label');
-      }
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('dashboard-quick-get-tips')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('dashboard-tips-sheet')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('dashboard-tips-close-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('no overflow across phones, landscape and wide viewports',
@@ -630,7 +566,7 @@ void main() {
 
   group('SalaryScopeApp integration', () {
     testWidgets(
-      'flows Splash -> Onboarding -> Login -> Dashboard and signs out to Login',
+      'flows Splash -> Onboarding -> Login -> MainNavigationScreen -> Sign out',
       (WidgetTester tester) async {
         _setViewSize(tester, const Size(390, 844));
         await tester.pumpWidget(
@@ -659,18 +595,30 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(LoginScreen), findsNothing);
+        expect(find.byType(MainNavigationScreen), findsOneWidget);
         expect(find.byType(DashboardScreen), findsOneWidget);
+        expect(find.byType(AppBottomNav), findsOneWidget);
         expect(find.text('Welcome back, Arjun'), findsOneWidget);
 
-        // Sign out from Profile tab returns cleanly to a fresh LoginScreen.
-        await tester.tap(find.text('Profile'));
-        await tester.pumpAndSettle();
+        // Switch through shell tabs, then sign out from Profile tab.
+        for (final String label in <String>[
+          'Benchmark',
+          'Compare',
+          'Trends',
+          'Profile',
+        ]) {
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'shell tab $label');
+        }
+
         await _tapVisible(
           tester,
-          find.byKey(const Key('dashboard-sign-out-button')),
+          find.byKey(const Key('profile-sign-out-button')),
         );
         await tester.pumpAndSettle();
 
+        expect(find.byType(MainNavigationScreen), findsNothing);
         expect(find.byType(DashboardScreen), findsNothing);
         expect(find.byType(LoginScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
