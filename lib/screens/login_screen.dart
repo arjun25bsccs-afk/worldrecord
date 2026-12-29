@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_routes.dart';
 import '../theme/theme.dart';
+import '../utils/auth_validators.dart';
 import '../widgets/widgets.dart';
 
 /// Responsive, frontend-only login screen for Salary Scope.
@@ -28,6 +29,7 @@ class LoginScreen extends StatefulWidget {
     this.onSignedIn,
     this.onBack,
     this.onForgotPassword,
+    this.onCreateAccount,
     this.authDelay = const Duration(milliseconds: 500),
   });
 
@@ -45,40 +47,23 @@ class LoginScreen extends StatefulWidget {
   /// snackbar.
   final VoidCallback? onForgotPassword;
 
+  /// Optional handler for the `Create account` link. The footer row is shown
+  /// only when this callback is provided.
+  final VoidCallback? onCreateAccount;
+
   /// Simulated sign-in latency so the loading state is visible in the demo.
   final Duration authDelay;
 
   static const String demoEmail = 'demo@salaryscope.app';
   static const String demoPassword = 'demo1234';
-  static const int minPasswordLength = 6;
+  static const int minPasswordLength = AuthValidators.minPasswordLength;
 
-  static final RegExp _emailPattern = RegExp(
-    r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$',
-  );
+  /// Pure email validator (delegates to shared [AuthValidators.email]).
+  static String? validateEmail(String? value) => AuthValidators.email(value);
 
-  /// Pure email validator (exposed for unit testing and reuse).
-  static String? validateEmail(String? value) {
-    final String trimmed = (value ?? '').trim();
-    if (trimmed.isEmpty) {
-      return 'Enter your email address';
-    }
-    if (!_emailPattern.hasMatch(trimmed)) {
-      return 'Enter a valid email address';
-    }
-    return null;
-  }
-
-  /// Pure password validator (exposed for unit testing and reuse).
-  static String? validatePassword(String? value) {
-    final String text = value ?? '';
-    if (text.isEmpty) {
-      return 'Enter your password';
-    }
-    if (text.length < minPasswordLength) {
-      return 'Password must be at least $minPasswordLength characters';
-    }
-    return null;
-  }
+  /// Pure password validator (delegates to [AuthValidators.password]).
+  static String? validatePassword(String? value) =>
+      AuthValidators.password(value);
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -188,47 +173,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool isWide = constraints.maxWidth >= _wideBreakpoint;
-
-        if (isWide) {
-          return Scaffold(
-            body: SafeArea(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Expanded(flex: 5, child: _BrandHeroPanel()),
-                  Expanded(
-                    flex: 6,
-                    child: _FormPane(
-                      isWide: true,
-                      canGoBack: _canGoBack,
-                      onBack: _handleBack,
-                      child: _buildFormContent(context, isWide: true),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        return Scaffold(
-          appBar: AppTopBar(
-            title: 'Sign in',
-            automaticallyImplyLeading: false,
-            leading: _canGoBack
-                ? AppIconButton(
-                    icon: Icons.arrow_back_rounded,
-                    tooltip: 'Back',
-                    onPressed: _handleBack,
-                  )
-                : null,
-          ),
-          body: _FormPane(
-            isWide: false,
-            canGoBack: _canGoBack,
-            onBack: _handleBack,
-            child: _buildFormContent(context, isWide: false),
-          ),
+        return AuthScreenLayout(
+          appBarTitle: 'Sign in',
+          canGoBack: _canGoBack,
+          onBack: _handleBack,
+          child: _buildFormContent(context, isWide: isWide),
         );
       },
     );
@@ -336,208 +285,31 @@ class _LoginScreenState extends State<LoginScreen> {
                 fontSize: 11,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Scrollable pane hosting the login form, constrained to a readable width on
-/// tablets/desktops and padded horizontally on compact phones.
-class _FormPane extends StatelessWidget {
-  const _FormPane({
-    required this.isWide,
-    required this.canGoBack,
-    required this.onBack,
-    required this.child,
-  });
-
-  final bool isWide;
-  final bool canGoBack;
-  final VoidCallback onBack;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final double verticalPadding = isWide ? AppSpacing.xl : AppSpacing.lg;
-
-    return SafeArea(
-      top: !isWide,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? AppSpacing.xl : AppSpacing.md,
-              vertical: verticalPadding,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: (constraints.maxHeight - verticalPadding * 2)
-                    .clamp(0.0, double.infinity),
-              ),
-              child: Column(
+            if (widget.onCreateAccount != null) ...<Widget>[
+              AppSpacing.vGapSm,
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  if (isWide && canGoBack) ...<Widget>[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: AppIconButton(
-                        icon: Icons.arrow_back_rounded,
-                        tooltip: 'Back',
-                        onPressed: onBack,
+                  Flexible(
+                    child: Text(
+                      'New to Salary Scope?',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: bodyColor,
                       ),
                     ),
-                    AppSpacing.vGapSm,
-                  ],
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: child,
-                    ),
+                  ),
+                  AppButton.text(
+                    key: const Key('login-create-account-button'),
+                    label: 'Create account',
+                    isCompact: true,
+                    onPressed: _isSubmitting ? null : widget.onCreateAccount,
                   ),
                 ],
               ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Left navy brand panel shown on tablet/desktop widths (>= 840 logical px).
-class _BrandHeroPanel extends StatelessWidget {
-  const _BrandHeroPanel();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            AppColors.navyLight,
-            AppColors.navy,
-            AppColors.navyDark,
-          ],
-          stops: <double>[0.0, 0.58, 1.0],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxxl),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: (constraints.maxHeight - AppSpacing.xxxl * 2)
-                      .clamp(0.0, double.infinity),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const AppLogo.horizontal(markSize: 52, onDark: true),
-                    AppSpacing.vGapXxl,
-                    Text(
-                      'Benchmark smarter.\nNegotiate stronger.',
-                      style: AppTypography.displayMedium.copyWith(
-                        color: AppColors.white,
-                        height: 1.2,
-                      ),
-                    ),
-                    AppSpacing.vGapSm,
-                    Text(
-                      'Your private, offline-first salary companion for pay '
-                      'research, offer comparison and confident negotiation.',
-                      style: AppTypography.bodyLarge.copyWith(
-                        color: AppColors.textSecondaryOnDark,
-                      ),
-                    ),
-                    AppSpacing.vGapXxl,
-                    const _HeroBenefitRow(
-                      icon: Icons.bar_chart_rounded,
-                      title: 'P25, P50 and P75 salary ranges',
-                      subtitle: 'Compare pay for matching roles and locations.',
-                    ),
-                    AppSpacing.vGapMd,
-                    const _HeroBenefitRow(
-                      icon: Icons.shield_outlined,
-                      title: 'Anonymous by design',
-                      subtitle: 'No personal identity attached to pay data.',
-                    ),
-                    AppSpacing.vGapMd,
-                    const _HeroBenefitRow(
-                      icon: Icons.wifi_off_outlined,
-                      title: 'Works offline-first',
-                      subtitle: 'Your benchmarks stay on your device.',
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _HeroBenefitRow extends StatelessWidget {
-  const _HeroBenefitRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: AppColors.teal.withValues(alpha: 0.2),
-            borderRadius: AppRadii.radiusSm,
-            border: Border.all(
-              color: AppColors.tealLight.withValues(alpha: 0.3),
-            ),
-          ),
-          child: Icon(icon, color: AppColors.tealLight, size: 20),
-        ),
-        AppSpacing.hGapSm,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                title,
-                style: AppTypography.titleSmall.copyWith(
-                  color: AppColors.white,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondaryOnDark,
-                  fontSize: 13,
-                ),
-              ),
             ],
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

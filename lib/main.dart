@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'navigation/app_routes.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/theme.dart';
 import 'widgets/widgets.dart';
@@ -58,15 +59,33 @@ class SalaryScopeApp extends StatelessWidget {
       onFinished: () {
         Navigator.of(pageContext).push<void>(
           AppPageRoutes.fade<void>(
-            builder: (BuildContext loginContext) => LoginScreen(
-              nextScreenBuilder: (BuildContext _) =>
-                  postLoginBuilder?.call(loginContext) ??
-                  const _PostLoginPlaceholder(),
-            ),
+            builder: _buildLogin,
             settings: const RouteSettings(name: '/login'),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildLogin(BuildContext loginContext) {
+    return LoginScreen(
+      onCreateAccount: () {
+        Navigator.of(loginContext).push<void>(
+          AppPageRoutes.fade<void>(
+            builder: (BuildContext registerContext) => RegisterScreen(
+              onSignIn: () {
+                Navigator.of(registerContext).maybePop();
+              },
+              nextScreenBuilder: (_) =>
+                  postLoginBuilder?.call(loginContext) ??
+                  const _PostLoginPlaceholder(),
+            ),
+            settings: const RouteSettings(name: '/register'),
+          ),
+        );
+      },
+      nextScreenBuilder: (_) =>
+          postLoginBuilder?.call(loginContext) ?? const _PostLoginPlaceholder(),
     );
   }
 }

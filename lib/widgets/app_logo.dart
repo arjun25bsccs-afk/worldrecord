@@ -199,10 +199,12 @@ class AppLogo extends StatelessWidget {
           mark,
           if (showName || tagline != null) ...<Widget>[
             AppSpacing.hGapSm,
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: textChildren,
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: textChildren,
+              ),
             ),
           ],
         ],

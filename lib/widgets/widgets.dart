@@ -4,6 +4,7 @@
 /// factory constructors rather than defining duplicate widgets in screens.
 library;
 
+export 'app_auth_layout.dart';
 export 'app_bottom_nav.dart';
 export 'app_button.dart';
 export 'app_card.dart';
