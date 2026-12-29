@@ -4,6 +4,29 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9c40b63] - 2026-12-29 15:21:05 IST
+
+- **Progression**: `cee2dba` --> `9c40b63`
+- **Old Commit Hash**: `cee2dba`
+- **New Commit Hash**: `9c40b63`
+- **Timestamp (IST)**: `2026-12-29 15:21:05 IST`
+- **Commit Message**: `feat(widgets): add reusable UI components built on design system`
+
+### Progression Summary
+Added a reusable component library under `lib/widgets/` with a barrel export, avoiding duplicate widgets through shared variant enums and named factory constructors.
+Implemented `AppButton` and `AppIconButton`, `AppTextField` (including search and currency factories) and `AppDropdownField`, and `AppCard` with standard, elevated, accent, navy hero and outlined variants.
+Implemented `AppTopBar` and shared `AppNavItem` destinations driving both `AppBottomNav` and `AppNavigationRail` for mobile and wide layouts.
+Implemented loading components: `AppLoadingIndicator` (reused in buttons and overlays), `AppLoadingOverlay`, and reduced-motion-aware `AppSkeleton`.
+Added `tealAccentCardDark` to `lib/theme/app_decorations.dart` and 18 widget tests in `test/app_widgets_test.dart` (`flutter analyze` and `flutter test` with 27 total tests passed).
+
+### Keylogger Report
+The newest local log is `2026-12-29__15-04-12.log` (580 bytes, last written 2026-12-29 15:20:48 IST), which predates this checkpoint's commit timestamp.
+Its entries capture chat prompt typing (the word `commit` typed into the opencode VS Code window) and Ctrl modifier/copy-paste keystrokes, not Dart source code.
+No keystrokes in the available logs correspond to writing the Dart widget files, which were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [ba9e848] - 2026-12-29 15:08:59 IST
 
 - **Progression**: `130f97f` --> `ba9e848`
