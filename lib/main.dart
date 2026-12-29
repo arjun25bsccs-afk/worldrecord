@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'theme/theme.dart';
+
 void main() {
   runApp(const SalaryScopeApp());
 }
 
 /// Root widget for Salary Scope.
 ///
-/// M1 initializes the Flutter entry point only; screens, routes and navigation
-/// are implemented in later milestones.
+/// Screens, routes and navigation are implemented in later milestones.
 class SalaryScopeApp extends StatelessWidget {
   const SalaryScopeApp({super.key});
 
@@ -16,10 +17,9 @@ class SalaryScopeApp extends StatelessWidget {
     return MaterialApp(
       title: 'Salary Scope',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       home: const Scaffold(
         body: Center(
           child: Text('Salary Scope'),
