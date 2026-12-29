@@ -7,6 +7,7 @@ import 'package:salary_scope/screens/main_navigation_screen.dart';
 import 'package:salary_scope/screens/profile_screen.dart';
 import 'package:salary_scope/screens/trends_screen.dart';
 import 'package:salary_scope/theme/theme.dart';
+import 'package:salary_scope/utils/benchmark_form_validators.dart';
 import 'package:salary_scope/utils/currency_formatter.dart';
 import 'package:salary_scope/utils/market_benchmark.dart';
 import 'package:salary_scope/widgets/widgets.dart';
@@ -80,7 +81,8 @@ void main() {
       expect(range.sampleSize, sampleInrRange.sampleSize);
     });
 
-    test('location currencies and experience/size multipliers behave sensibly', () {
+    test('location currencies and experience/size multipliers behave sensibly',
+        () {
       expect(MarketBenchmark.currencyForLocation(sampleBengaluru), 'INR');
       expect(MarketBenchmark.currencyForLocation(sampleLondon), 'GBP');
       expect(MarketBenchmark.currencyForLocation(sampleRemoteGlobal), 'USD');
@@ -110,7 +112,12 @@ void main() {
       expect(lead.median, greaterThan(sampleInrRange.median));
       expect(startup.median, lessThan(sampleInrRange.median));
       expect(enterprise.median, greaterThan(sampleInrRange.median));
-      for (final SalaryRange r in <SalaryRange>[junior, lead, startup, enterprise]) {
+      for (final SalaryRange r in <SalaryRange>[
+        junior,
+        lead,
+        startup,
+        enterprise
+      ]) {
         expect(r.min, lessThan(r.median));
         expect(r.median, lessThan(r.max));
         expect(r.sampleSize, inInclusiveRange(12, 280));
@@ -148,7 +155,8 @@ void main() {
       expect(highResult.tipsForRole(), isNotEmpty);
     });
 
-    test('trendSeries is deterministic, bounded and ends at current median', () {
+    test('trendSeries is deterministic, bounded and ends at current median',
+        () {
       for (final int months in <int>[6, 12, 36]) {
         final List<SalaryTrendPoint> a = MarketBenchmark.trendSeries(
           role: sampleFlutterRole,
@@ -182,7 +190,8 @@ void main() {
     testWidgets('navItems exposes the five required destinations in order', (
       WidgetTester tester,
     ) async {
-      expect(MainNavigationScreen.navItems.map((AppNavItem e) => e.label).toList(),
+      expect(
+          MainNavigationScreen.navItems.map((AppNavItem e) => e.label).toList(),
           <String>['Home', 'Benchmark', 'Compare', 'Trends', 'Profile']);
     });
 
@@ -208,7 +217,9 @@ void main() {
         final String label = MainNavigationScreen.navItems[i].label;
         await _tapNavLabel(tester, label);
         expect(
-          tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
           i,
           reason: 'after tapping $label',
         );
@@ -232,7 +243,8 @@ void main() {
 
       // 1. Scroll Home down.
       final ScrollController homeController = tester
-          .widget<SingleChildScrollView>(find.byKey(const Key('dashboard-home-scroll')))
+          .widget<SingleChildScrollView>(
+              find.byKey(const Key('dashboard-home-scroll')))
           .controller!;
       await tester.drag(
         find.byKey(const Key('dashboard-home-scroll')),
@@ -280,37 +292,47 @@ void main() {
 
       await _tapNavLabel(tester, 'Benchmark');
       expect(
-        tester.widget<TextField>(
-          find.descendant(
-            of: find.byKey(const Key('benchmark-salary-field')),
-            matching: find.byType(TextField),
-          ),
-        ).controller!.text,
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(const Key('benchmark-salary-field')),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller!
+            .text,
         '2400000',
       );
 
       await _tapNavLabel(tester, 'Compare');
       expect(
-        tester.widget<TextField>(
-          find.descendant(
-            of: find.byKey(const Key('compare-b-base')),
-            matching: find.byType(TextField),
-          ),
-        ).controller!.text,
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(const Key('compare-b-base')),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller!
+            .text,
         '2500000',
       );
 
       await _tapNavLabel(tester, 'Profile');
       expect(
-        tester.widget<SwitchListTile>(
-          find.byKey(const Key('profile-sharing-switch')),
-        ).value,
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('profile-sharing-switch')),
+            )
+            .value,
         isTrue,
       );
       expect(
-        tester.widget<SwitchListTile>(
-          find.byKey(const Key('profile-alerts-switch')),
-        ).value,
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('profile-alerts-switch')),
+            )
+            .value,
         isFalse,
       );
       expect(tester.takeException(), isNull);
@@ -328,7 +350,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       final ScrollController controller = tester
-          .widget<SingleChildScrollView>(find.byKey(const Key('dashboard-home-scroll')))
+          .widget<SingleChildScrollView>(
+              find.byKey(const Key('dashboard-home-scroll')))
           .controller!;
       expect(controller.offset, greaterThan(0));
 
@@ -407,12 +430,15 @@ void main() {
 
       expect(find.byType(AppNavigationRail), findsOneWidget);
       expect(find.byType(AppBottomNav), findsNothing);
-      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
+      expect(
+          tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
           isFalse);
 
       await _tapNavLabel(tester, 'Compare');
       expect(
-        tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex,
+        tester
+            .widget<NavigationRail>(find.byType(NavigationRail))
+            .selectedIndex,
         2,
       );
       expect(find.text('Compare two packages'), findsOneWidget);
@@ -421,7 +447,8 @@ void main() {
       _setViewSize(tester, const Size(1280, 800));
       await tester.pumpWidget(_wrap(const MainNavigationScreen()));
       await tester.pumpAndSettle();
-      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
+      expect(
+          tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
           isTrue);
       expect(find.byType(AppBottomNav), findsNothing);
       expect(tester.takeException(), isNull);
@@ -466,21 +493,30 @@ void main() {
       expect(find.text('Above market'), findsWidgets);
       expect(find.text('Below market'), findsNothing);
 
-      // Invalid salary -> error text, no crash, retains valid previous state.
+      // Invalid salary -> form error text, no crash, retains valid previous state.
       await _enterFieldText(
         tester,
         const Key('benchmark-salary-field'),
         'abc',
       );
-      expect(find.text('Enter a valid non-negative amount'), findsOneWidget);
+      expect(
+        find.text(BenchmarkFormValidators.salaryInvalidMessage),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
-      // Location change clears custom pay when currency changes.
+      // Location change to a different currency replaces invalid pay with the
+      // new market's median so currency and amount never mismatch.
       await _selectDropdown(
         tester,
         const Key('benchmark-location-dropdown'),
-        'London',
+        sampleLondon.city,
       );
+      final double expectedLondonMedian = MarketBenchmark.rangeFor(
+        role: sampleFlutterRole,
+        location: sampleLondon,
+        experience: sampleSeniorExperience,
+      ).median;
       expect(
         tester
             .widget<TextField>(
@@ -491,9 +527,12 @@ void main() {
             )
             .controller!
             .text,
-        isEmpty,
+        expectedLondonMedian.round().toString(),
       );
-      expect(find.text('Enter a valid non-negative amount'), findsNothing);
+      expect(
+        find.text(BenchmarkFormValidators.salaryInvalidMessage),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
 
       // Save snapshot increments local counter and shows snackbar.
@@ -511,7 +550,8 @@ void main() {
   });
 
   group('CompareScreen interactions', () {
-    testWidgets('editing amounts updates winner, validates, converts FX and swaps',
+    testWidgets(
+        'editing amounts updates winner, validates, converts FX and swaps',
         (WidgetTester tester) async {
       _setViewSize(tester, const Size(390, 844));
       await tester.pumpWidget(
@@ -666,9 +706,11 @@ void main() {
         find.byKey(const Key('profile-sharing-switch')),
       );
       expect(
-        tester.widget<SwitchListTile>(
-          find.byKey(const Key('profile-sharing-switch')),
-        ).value,
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('profile-sharing-switch')),
+            )
+            .value,
         isTrue,
       );
 
@@ -677,15 +719,19 @@ void main() {
         find.byKey(const Key('profile-reset-button')),
       );
       expect(
-        tester.widget<SwitchListTile>(
-          find.byKey(const Key('profile-sharing-switch')),
-        ).value,
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('profile-sharing-switch')),
+            )
+            .value,
         isFalse,
       );
       expect(
-        tester.widget<SwitchListTile>(
-          find.byKey(const Key('profile-alerts-switch')),
-        ).value,
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('profile-alerts-switch')),
+            )
+            .value,
         isTrue,
       );
       expect(find.textContaining('Sample median preview: ₹'), findsOneWidget);
@@ -713,7 +759,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Welcome back, Arjun'), findsOneWidget);
-      final Text welcome = tester.widget<Text>(find.text('Welcome back, Arjun'));
+      final Text welcome =
+          tester.widget<Text>(find.text('Welcome back, Arjun'));
       expect(welcome.style?.color, AppColors.white);
 
       for (final String label in <String>[

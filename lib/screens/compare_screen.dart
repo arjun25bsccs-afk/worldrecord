@@ -5,6 +5,7 @@ import '../theme/theme.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
+import 'salary_comparison_screen.dart';
 
 /// Compare tab: side-by-side comparison of two compensation packages.
 ///
@@ -20,6 +21,7 @@ class CompareScreen extends StatefulWidget {
     this.initialOfferB,
     this.initialDisplayCurrency = 'INR',
     this.onBenchmarkLoaded,
+    this.onOpenSalaryComparison,
   });
 
   final ScrollController? scrollController;
@@ -34,6 +36,11 @@ class CompareScreen extends StatefulWidget {
 
   /// Notified when the user taps `Open role benchmarks` (optional hook).
   final VoidCallback? onBenchmarkLoaded;
+
+  /// Optional override for opening M12's salary comparison screen. Defaults
+  /// to pushing `SalaryComparisonScreen` pre-filled with Offer A's salary,
+  /// role and location.
+  final VoidCallback? onOpenSalaryComparison;
 
   @override
   State<CompareScreen> createState() => _CompareScreenState();
@@ -270,9 +277,8 @@ class _CompareScreenState extends State<CompareScreen> {
       location: draft.location,
     );
     final double total = draft.totalCompensation;
-    final double percent = range.median > 0
-        ? ((total - range.median) / range.median) * 100
-        : 0;
+    final double percent =
+        range.median > 0 ? ((total - range.median) / range.median) * 100 : 0;
     final BenchmarkPosition position =
         BenchmarkPosition.fromDifferencePercent(percent);
 
@@ -297,7 +303,8 @@ class _CompareScreenState extends State<CompareScreen> {
             child: Container(
               padding: AppSpacing.chipPadding,
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceElevated : AppColors.tealSoft,
+                color:
+                    isDark ? AppColors.darkSurfaceElevated : AppColors.tealSoft,
                 borderRadius: AppRadii.radiusPill,
               ),
               child: Text(
@@ -320,22 +327,42 @@ class _CompareScreenState extends State<CompareScreen> {
     );
   }
 
+  void _openSalaryComparison() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (widget.onOpenSalaryComparison != null) {
+      widget.onOpenSalaryComparison!();
+      return;
+    }
+    final double pay =
+        _offerA.base > 0 ? _offerA.base : _offerA.totalCompensation;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SalaryComparisonScreen(
+          initialSalary: pay,
+          initialRole: _offerA.role,
+          initialLocation: _offerA.location,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color titleColor = isDark ? AppColors.white : AppColors.navy;
     final Color bodyColor =
         isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
-    final Color accentText =
-        isDark ? AppColors.tealLight : AppColors.tealDark;
+    final Color accentText = isDark ? AppColors.tealLight : AppColors.tealDark;
 
     final String currency = _displayCurrency;
 
     double inDisplay(double amount, String fromCurrency) =>
         MarketBenchmark.convert(amount, fromCurrency, currency);
 
-    final double aTotal = inDisplay(_offerA.totalCompensation, _offerA.currency);
-    final double bTotal = inDisplay(_offerB.totalCompensation, _offerB.currency);
+    final double aTotal =
+        inDisplay(_offerA.totalCompensation, _offerA.currency);
+    final double bTotal =
+        inDisplay(_offerB.totalCompensation, _offerB.currency);
     final double diff = bTotal - aTotal;
     final double absDiff = diff.abs();
     final bool isTie = absDiff < 1;
@@ -378,6 +405,13 @@ class _CompareScreenState extends State<CompareScreen> {
             Text(
               'Edit base, bonus and equity to compare total compensation side by side.',
               style: AppTypography.bodyMedium.copyWith(color: bodyColor),
+            ),
+            AppSpacing.vGapMd,
+            AppButton.outlined(
+              key: const Key('compare-salary-ranges-button'),
+              label: 'Compare salary vs market ranges',
+              isExpanded: true,
+              onPressed: _openSalaryComparison,
             ),
             AppSpacing.vGapMd,
 

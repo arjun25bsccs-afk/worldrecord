@@ -2,15 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/models.dart';
 import '../theme/theme.dart';
+import '../utils/benchmark_form_validators.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
+import 'salary_comparison_screen.dart';
 
-/// Benchmark tab: explore sample salary bands by role, location, experience
-/// and company size, and compare a personal pay figure against the segment.
+/// Salary benchmark screen (Benchmark tab, M11).
 ///
-/// Uses only bundled sample data via [MarketBenchmark] (offline-first, no
-/// network calls). Safe to embed inside `MainNavigationScreen`'s body.
+/// Provides a validated five-field benchmarking form — job role, city,
+/// experience, company size and current annual salary — backed by a real
+/// [Form] and [BenchmarkFormValidators]. Includes bundled sample presets from
+/// `sampleSalaryEntries` and deterministic market ranges via [MarketBenchmark].
+///
+/// Offline-first: no network calls, no emails, bundled sample data only. Safe
+/// to embed inside `MainNavigationScreen`'s body.
 class BenchmarkScreen extends StatefulWidget {
   const BenchmarkScreen({
     super.key,
@@ -22,6 +28,8 @@ class BenchmarkScreen extends StatefulWidget {
     this.initialPay,
     this.onOpenCompare,
     this.onSavedBenchmark,
+    this.onBenchmarkSubmitted,
+    this.onOpenSalaryComparison,
   });
 
   final ScrollController? scrollController;
@@ -31,38 +39,80 @@ class BenchmarkScreen extends StatefulWidget {
   final CompanySize initialCompanySize;
   final double? initialPay;
 
-  /// Called when the user taps `Compare offers`. Defaults to a snackbar hint.
+  /// Called when the user taps `Compare offers` with a valid form.
+  /// Defaults to a snackbar hint.
   final VoidCallback? onOpenCompare;
 
-  /// Notified when the user saves the current snapshot locally.
+  /// Notified when the user saves a valid snapshot locally.
   final ValueChanged<BenchmarkResult>? onSavedBenchmark;
+
+  /// Notified when `Run benchmark` is tapped and all form fields validate.
+  final ValueChanged<BenchmarkResult>? onBenchmarkSubmitted;
+
+  /// Optional override for opening the salary comparison screen. Defaults to
+  /// pushing `SalaryComparisonScreen` pre-filled with the entered salary and
+  /// segment when all form fields are valid.
+  final VoidCallback? onOpenSalaryComparison;
 
   @override
   State<BenchmarkScreen> createState() => _BenchmarkScreenState();
 }
 
 class _BenchmarkScreenState extends State<BenchmarkScreen> {
-  late String _roleId = widget.initialRole.id;
-  late String _locationId = widget.initialLocation.id;
-  late int _experienceMinYears = widget.initialExperience.minYears;
-  late String _sizeId = widget.initialCompanySize.id;
-
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _payController = TextEditingController();
-  double? _customPay;
-  String? _customPayCurrency;
-  String? _payError;
+
+  late String _roleId;
+  late String _locationId;
+  late int _experienceMinYears;
+  late String _sizeId;
+
+  /// Last valid annual pay used for live result previews.
+  late double _validPay;
+
+  /// Last result explicitly submitted via `Run benchmark`.
+  BenchmarkResult? _lastRunResult;
   int _savedSnapshots = 0;
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialPay != null) {
-      _customPay = widget.initialPay;
-      _customPayCurrency = MarketBenchmark.currencyForLocation(
-        _location,
-      );
-      _payController.text = widget.initialPay!.round().toString();
+    _roleId = sampleJobRoles.any((JobRole r) => r.id == widget.initialRole.id)
+        ? widget.initialRole.id
+        : sampleJobRoles.first.id;
+    _locationId =
+        sampleLocations.any((Location l) => l.id == widget.initialLocation.id)
+            ? widget.initialLocation.id
+            : sampleLocations.first.id;
+    _experienceMinYears = sampleExperienceRanges.any(
+      (ExperienceRange e) => e.minYears == widget.initialExperience.minYears,
+    )
+        ? widget.initialExperience.minYears
+        : sampleMidExperience.minYears;
+    _sizeId = sampleCompanySizes.any(
+      (CompanySize s) => s.id == widget.initialCompanySize.id,
+    )
+        ? widget.initialCompanySize.id
+        : sampleLarge.id;
+
+    final double defaultMedian = MarketBenchmark.rangeFor(
+      role: _role,
+      location: _location,
+      experience: _experience,
+      companySize: _companySize,
+    ).median;
+
+    final double? initialPay = widget.initialPay;
+    final double fallbackPay = defaultMedian;
+    if (initialPay != null &&
+        initialPay.isFinite &&
+        initialPay > 0 &&
+        initialPay < BenchmarkFormValidators.maxSalaryAmount) {
+      _validPay = initialPay;
+    } else {
+      _validPay = fallbackPay;
     }
+    _payController.text = (initialPay ?? fallbackPay).round().toString();
   }
 
   @override
@@ -91,56 +141,189 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
         orElse: () => sampleLarge,
       );
 
+  double get _defaultMedian => MarketBenchmark.rangeFor(
+        role: _role,
+        location: _location,
+        experience: _experience,
+        companySize: _companySize,
+      ).median;
+
+  BenchmarkResult get _currentResult => MarketBenchmark.resultFor(
+        role: _role,
+        location: _location,
+        experience: _experience,
+        companySize: _companySize,
+        pay: _validPay,
+      );
+
+  SalaryEntry? get _activePreset {
+    for (final SalaryEntry entry in sampleSalaryEntries) {
+      final double? salary = BenchmarkFormValidators.parseSalary(
+        _payController.text,
+      );
+      if (entry.role.id == _roleId &&
+          entry.location.id == _locationId &&
+          entry.experience.minYears == _experienceMinYears &&
+          entry.companySize.id == _sizeId &&
+          salary != null &&
+          salary.round() == entry.baseSalary.round()) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
   void _onPayChanged(String raw) {
-    final String text = raw.trim();
-    final String currency =
-        MarketBenchmark.currencyForLocation(_location);
-    if (text.isEmpty) {
-      setState(() {
-        _customPay = null;
-        _customPayCurrency = null;
-        _payError = null;
-      });
-      return;
+    final double? parsed = BenchmarkFormValidators.parseSalary(raw);
+    if (parsed != null && BenchmarkFormValidators.currentSalary(raw) == null) {
+      setState(() => _validPay = parsed);
     }
-
-    final double? parsed = double.tryParse(text.replaceAll(',', ''));
-    if (parsed == null || parsed < 0 || !parsed.isFinite) {
-      setState(() {
-        _payError = 'Enter a valid non-negative amount';
-      });
-      return;
-    }
-
-    setState(() {
-      _customPay = parsed;
-      _customPayCurrency = currency;
-      _payError = null;
-    });
   }
 
   void _onLocationChanged(String? value) {
     if (value == null) return;
-    final String nextCurrency = MarketBenchmark.currencyForLocation(
-      sampleLocations.firstWhere(
-        (Location l) => l.id == value,
-        orElse: () => sampleBengaluru,
-      ),
+    final Location nextLocation = sampleLocations.firstWhere(
+      (Location l) => l.id == value,
+      orElse: () => sampleBengaluru,
     );
+    final String currentCurrency =
+        MarketBenchmark.currencyForLocation(_location);
+    final String nextCurrency =
+        MarketBenchmark.currencyForLocation(nextLocation);
+
+    double nextPay = _validPay;
+    if (nextCurrency != currentCurrency) {
+      final double? entered = BenchmarkFormValidators.isValidSalary(
+        _payController.text,
+      )
+          ? BenchmarkFormValidators.parseSalary(_payController.text)
+          : null;
+      // Convert valid pay at offline FX rates; fall back to the new market's
+      // sample median when the field is empty or invalid so currency and amount
+      // never mismatch and the required salary field stays usable.
+      nextPay = entered != null
+          ? MarketBenchmark.convert(entered, currentCurrency, nextCurrency)
+          : MarketBenchmark.rangeFor(
+              role: _role,
+              location: nextLocation,
+              experience: _experience,
+              companySize: _companySize,
+            ).median;
+    }
+
     setState(() {
-      _locationId = value;
-      // Clear custom pay if its currency differs from the new market currency
-      // so we never compare e.g. INR figures against GBP ranges.
-      if (_customPayCurrency != null && _customPayCurrency != nextCurrency) {
-        _customPay = null;
-        _customPayCurrency = null;
-        _payController.clear();
-        _payError = null;
+      _locationId = nextLocation.id;
+      if (nextCurrency != currentCurrency) {
+        _validPay = nextPay;
+        _payController.text = nextPay.round().toString();
       }
     });
   }
 
+  void _applyPreset(SalaryEntry entry) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _roleId = entry.role.id;
+      _locationId = entry.location.id;
+      _experienceMinYears = entry.experience.minYears;
+      _sizeId = entry.companySize.id;
+      final double pay =
+          entry.baseSalary > 0 ? entry.baseSalary : entry.totalCompensation;
+      _validPay = pay;
+      _payController.text = pay.round().toString();
+    });
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Sample applied: ${entry.role.title}, ${entry.location.city} (offline data).',
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _resetForm() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final double defaultPay = widget.initialPay ??
+        MarketBenchmark.rangeFor(
+          role: widget.initialRole,
+          location: widget.initialLocation,
+          experience: widget.initialExperience,
+          companySize: widget.initialCompanySize,
+        ).median;
+
+    setState(() {
+      _roleId = widget.initialRole.id;
+      _locationId = widget.initialLocation.id;
+      _experienceMinYears = widget.initialExperience.minYears;
+      _sizeId = widget.initialCompanySize.id;
+      _validPay = BenchmarkFormValidators.isValidSalary(
+        defaultPay.round().toString(),
+      )
+          ? defaultPay
+          : _defaultMedian;
+      _payController.text = _validPay.round().toString();
+      _lastRunResult = null;
+    });
+  }
+
+  bool _validateForm() {
+    final FormState? form = _formKey.currentState;
+    if (form == null) return false;
+    final bool isValid = form.validate();
+    form.save();
+    return isValid;
+  }
+
+  void _runBenchmark() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (!_validateForm()) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Please fix the highlighted fields to run your benchmark.',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
+
+    final BenchmarkResult result = _currentResult;
+    setState(() => _lastRunResult = result);
+    widget.onBenchmarkSubmitted?.call(result);
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Benchmark updated locally · ${result.position.label}.',
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   void _handleSave(BenchmarkResult result) {
+    if (!_validateForm()) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Enter a valid current salary before saving.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
     setState(() => _savedSnapshots++);
     widget.onSavedBenchmark?.call(result);
     ScaffoldMessenger.of(context)
@@ -155,6 +338,20 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
   }
 
   void _handleCompare() {
+    if (!_validateForm()) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Enter a valid current salary before comparing offers.',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
     if (widget.onOpenCompare != null) {
       widget.onOpenCompare!();
       return;
@@ -168,6 +365,39 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
           duration: Duration(seconds: 2),
         ),
       );
+  }
+
+  void _openSalaryComparison() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (!_validateForm()) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Enter a valid current salary before comparing ranges.',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
+    if (widget.onOpenSalaryComparison != null) {
+      widget.onOpenSalaryComparison!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SalaryComparisonScreen(
+          initialSalary: _validPay,
+          initialRole: _role,
+          initialLocation: _location,
+          initialExperience: _experience,
+          initialCompanySize: _companySize,
+        ),
+      ),
+    );
   }
 
   String _ordinal(int value) {
@@ -191,21 +421,10 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
     final Color titleColor = isDark ? AppColors.white : AppColors.navy;
     final Color bodyColor =
         isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
+    final Color accentText = isDark ? AppColors.tealLight : AppColors.tealDark;
 
-    final double defaultMedian = MarketBenchmark.rangeFor(
-      role: _role,
-      location: _location,
-      experience: _experience,
-      companySize: _companySize,
-    ).median;
-    final double effectivePay = _customPay ?? defaultMedian;
-    final BenchmarkResult effectiveResult = MarketBenchmark.resultFor(
-      role: _role,
-      location: _location,
-      experience: _experience,
-      companySize: _companySize,
-      pay: effectivePay,
-    );
+    final BenchmarkResult effectiveResult = _currentResult;
+    final double effectivePay = _validPay;
     final String currency = effectiveResult.range.currency;
     final double diff = effectiveResult.differenceFromMedian;
     final double diffPercent = effectiveResult.differencePercent;
@@ -213,6 +432,8 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
     final List<NegotiationTip> tips = effectiveResult.tipsForRole().isNotEmpty
         ? effectiveResult.tipsForRole()
         : sampleNegotiationTips;
+    final SalaryEntry? activePreset = _activePreset;
+    final BenchmarkResult? lastRun = _lastRunResult;
 
     return SafeArea(
       top: false,
@@ -230,105 +451,228 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
             ),
             AppSpacing.vGapXxs,
             Text(
-              'Sample salary bands by role, city, experience and company size. '
-              'Figures are illustrative local data.',
+              'Benchmark your current salary by job role, city, experience and '
+              'company size using bundled offline sample data.',
               style: AppTypography.bodyMedium.copyWith(color: bodyColor),
             ),
             AppSpacing.vGapMd,
 
-            // Segment filter card
-            AppCard(
+            // Sample data presets (bundled sampleSalaryEntries)
+            AppCard.outlined(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    'Segment filters',
+                    'Sample data presets',
                     style: AppTypography.titleMedium.copyWith(
                       color: titleColor,
                     ),
                   ),
-                  AppSpacing.vGapMd,
-                  AppDropdownField<String>(
-                    key: const Key('benchmark-role-dropdown'),
-                    label: 'Job role',
-                    initialValue: _roleId,
-                    options: <AppDropdownOption<String>>[
-                      for (final JobRole role in sampleJobRoles)
-                        AppDropdownOption<String>(
-                          value: role.id,
-                          label: role.title,
-                        ),
-                    ],
-                    onChanged: (String? value) {
-                      if (value != null) setState(() => _roleId = value);
-                    },
-                  ),
-                  AppSpacing.vGapSm,
-                  AppDropdownField<String>(
-                    key: const Key('benchmark-location-dropdown'),
-                    label: 'Location',
-                    initialValue: _locationId,
-                    options: <AppDropdownOption<String>>[
-                      for (final Location location in sampleLocations)
-                        AppDropdownOption<String>(
-                          value: location.id,
-                          label: location.city,
-                        ),
-                    ],
-                    onChanged: _onLocationChanged,
-                  ),
-                  AppSpacing.vGapSm,
-                  AppDropdownField<int>(
-                    key: const Key('benchmark-experience-dropdown'),
-                    label: 'Experience',
-                    initialValue: _experienceMinYears,
-                    options: <AppDropdownOption<int>>[
-                      for (final ExperienceRange exp
-                          in sampleExperienceRanges)
-                        AppDropdownOption<int>(
-                          value: exp.minYears,
-                          label: exp.displayName,
-                        ),
-                    ],
-                    onChanged: (int? value) {
-                      if (value != null) {
-                        setState(() => _experienceMinYears = value);
-                      }
-                    },
-                  ),
-                  AppSpacing.vGapSm,
-                  AppDropdownField<String>(
-                    key: const Key('benchmark-size-dropdown'),
-                    label: 'Company size',
-                    initialValue: _sizeId,
-                    options: <AppDropdownOption<String>>[
-                      for (final CompanySize size in sampleCompanySizes)
-                        AppDropdownOption<String>(
-                          value: size.id,
-                          label: size.label,
-                        ),
-                    ],
-                    onChanged: (String? value) {
-                      if (value != null) setState(() => _sizeId = value);
-                    },
-                  ),
-                  AppSpacing.vGapSm,
-                  AppTextField.currency(
-                    key: const Key('benchmark-salary-field'),
-                    controller: _payController,
-                    label: 'Your annual pay (optional)',
-                    hint: 'Median: ${CurrencyFormatter.compact(effectiveResult.range.median, currency)}',
-                    currencySymbol: CurrencyFormatter.symbolFor(currency),
-                    errorText: _payError,
-                    onChanged: _onPayChanged,
-                    onSubmitted: _onPayChanged,
-                  ),
-                  AppSpacing.vGapXs,
+                  AppSpacing.vGapXxs,
                   Text(
-                    'Leave blank to benchmark against the median · $currency, annual',
+                    'Tap an offline sample to fill all five fields at once.',
                     style: AppTypography.bodySmall.copyWith(color: bodyColor),
                   ),
+                  AppSpacing.vGapSm,
+                  for (int i = 0;
+                      i < sampleSalaryEntries.length;
+                      i++) ...<Widget>[
+                    if (i > 0) AppSpacing.vGapXs,
+                    _SamplePresetCard(
+                      key: Key(
+                        'benchmark-preset-${sampleSalaryEntries[i].id}',
+                      ),
+                      entry: sampleSalaryEntries[i],
+                      selected: activePreset?.id == sampleSalaryEntries[i].id,
+                      titleColor: titleColor,
+                      bodyColor: bodyColor,
+                      accentColor: accentText,
+                      onTap: () => _applyPreset(sampleSalaryEntries[i]),
+                    ),
+                  ],
                 ],
+              ),
+            ),
+            AppSpacing.vGapMd,
+
+            // Validated five-field benchmarking form
+            KeyedSubtree(
+              key: const Key('benchmark-form'),
+              child: Form(
+                key: _formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  'Your details',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.titleMedium.copyWith(
+                                    color: titleColor,
+                                  ),
+                                ),
+                              ),
+                              AppButton.text(
+                                key: const Key('benchmark-reset-button'),
+                                label: 'Reset form',
+                                isCompact: true,
+                                onPressed: _resetForm,
+                              ),
+                            ],
+                          ),
+                          AppSpacing.vGapXs,
+
+                          // 1. Job role
+                          KeyedSubtree(
+                            key: const Key('benchmark-role-dropdown'),
+                            child: AppDropdownField<String>(
+                              key: ValueKey<String>(
+                                'benchmark-role-field-$_roleId',
+                              ),
+                              label: 'Job role',
+                              initialValue: _roleId,
+                              options: <AppDropdownOption<String>>[
+                                for (final JobRole role in sampleJobRoles)
+                                  AppDropdownOption<String>(
+                                    value: role.id,
+                                    label: role.title,
+                                  ),
+                              ],
+                              validator: BenchmarkFormValidators.jobRole,
+                              onChanged: (String? value) {
+                                if (value != null) {
+                                  setState(() => _roleId = value);
+                                }
+                              },
+                            ),
+                          ),
+                          AppSpacing.vGapSm,
+
+                          // 2. City
+                          KeyedSubtree(
+                            key: const Key('benchmark-location-dropdown'),
+                            child: AppDropdownField<String>(
+                              key: ValueKey<String>(
+                                'benchmark-city-field-$_locationId',
+                              ),
+                              label: 'City',
+                              initialValue: _locationId,
+                              options: <AppDropdownOption<String>>[
+                                for (final Location location in sampleLocations)
+                                  AppDropdownOption<String>(
+                                    value: location.id,
+                                    label: location.city,
+                                  ),
+                              ],
+                              validator: BenchmarkFormValidators.city,
+                              onChanged: _onLocationChanged,
+                            ),
+                          ),
+                          AppSpacing.vGapSm,
+
+                          // 3. Experience
+                          KeyedSubtree(
+                            key: const Key('benchmark-experience-dropdown'),
+                            child: AppDropdownField<int>(
+                              key: ValueKey<String>(
+                                'benchmark-experience-field-$_experienceMinYears',
+                              ),
+                              label: 'Experience',
+                              initialValue: _experienceMinYears,
+                              options: <AppDropdownOption<int>>[
+                                for (final ExperienceRange exp
+                                    in sampleExperienceRanges)
+                                  AppDropdownOption<int>(
+                                    value: exp.minYears,
+                                    label: exp.displayName,
+                                  ),
+                              ],
+                              validator: BenchmarkFormValidators.experience,
+                              onChanged: (int? value) {
+                                if (value != null) {
+                                  setState(
+                                    () => _experienceMinYears = value,
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                          AppSpacing.vGapSm,
+
+                          // 4. Company size
+                          KeyedSubtree(
+                            key: const Key('benchmark-size-dropdown'),
+                            child: AppDropdownField<String>(
+                              key: ValueKey<String>(
+                                'benchmark-size-field-$_sizeId',
+                              ),
+                              label: 'Company size',
+                              initialValue: _sizeId,
+                              options: <AppDropdownOption<String>>[
+                                for (final CompanySize size
+                                    in sampleCompanySizes)
+                                  AppDropdownOption<String>(
+                                    value: size.id,
+                                    label: size.label,
+                                  ),
+                              ],
+                              validator: BenchmarkFormValidators.companySize,
+                              onChanged: (String? value) {
+                                if (value != null) {
+                                  setState(() => _sizeId = value);
+                                }
+                              },
+                            ),
+                          ),
+                          AppSpacing.vGapSm,
+
+                          // 5. Current salary
+                          AppTextField.currency(
+                            key: const Key('benchmark-salary-field'),
+                            controller: _payController,
+                            label: 'Current annual salary',
+                            hint:
+                                'e.g. ${CurrencyFormatter.full(_defaultMedian, currency)}',
+                            helperText:
+                                'Required · Annual pay in $currency (local currency)',
+                            suffixText: currency,
+                            currencySymbol: CurrencyFormatter.symbolFor(
+                              currency,
+                            ),
+                            validator: BenchmarkFormValidators.currentSalary,
+                            onChanged: _onPayChanged,
+                            onSubmitted: (_) => _runBenchmark(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    AppSpacing.vGapMd,
+                    AppButton.primary(
+                      key: const Key('benchmark-submit-button'),
+                      label: 'Run benchmark',
+                      icon: Icons.analytics_outlined,
+                      isExpanded: true,
+                      onPressed: _runBenchmark,
+                    ),
+                    AppSpacing.vGapXs,
+                    Text(
+                      lastRun == null
+                          ? 'Preview updates live · tap Run benchmark to validate and lock in'
+                          : 'Last run: ${lastRun.position.label} · ${_ordinal(lastRun.percentile.round())} percentile (offline sample)',
+                      key: const Key('benchmark-form-status'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySmall.copyWith(color: bodyColor),
+                    ),
+                  ],
+                ),
               ),
             ),
             AppSpacing.vGapMd,
@@ -419,9 +763,7 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
                     label: 'Vs median',
                     value:
                         '$diffSign${CurrencyFormatter.full(diff.abs(), currency)} (${diffPercent >= 0 ? '+' : ''}${diffPercent.toStringAsFixed(1)}%)',
-                    valueColor: diff.abs() < 1
-                        ? titleColor
-                        : (isDark ? AppColors.tealLight : AppColors.tealDark),
+                    valueColor: diff.abs() < 1 ? titleColor : accentText,
                     labelColor: bodyColor,
                   ),
                   Divider(
@@ -430,13 +772,15 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
                   ),
                   _KeyValueLine(
                     label: 'Estimated rank',
-                    value: '${_ordinal(effectiveResult.percentile.round())} percentile',
+                    value:
+                        '${_ordinal(effectiveResult.percentile.round())} percentile',
                     valueColor: titleColor,
                     labelColor: bodyColor,
                   ),
                   AppSpacing.vGapXs,
                   Text(
-                    'Based on ${effectiveResult.sampleSize} local sample records.',
+                    'Based on ${effectiveResult.sampleSize} local sample records · '
+                    'currency $currency (offline FX 1 USD = ₹84, £1 ≈ ₹105).',
                     style: AppTypography.bodySmall.copyWith(color: bodyColor),
                   ),
                 ],
@@ -452,13 +796,20 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
             ),
             AppSpacing.vGapSm,
             AppButton.outlined(
+              key: const Key('benchmark-salary-ranges-button'),
+              label: 'Salary vs market ranges',
+              isExpanded: true,
+              onPressed: _openSalaryComparison,
+            ),
+            AppSpacing.vGapSm,
+            AppButton.outlined(
               key: const Key('benchmark-save-button'),
               label: _savedSnapshots == 0
                   ? 'Save snapshot'
                   : 'Saved ($_savedSnapshots)',
               icon: Icons.bookmark_outline_rounded,
               isExpanded: true,
-              onPressed: () => _handleSave(effectiveResult),
+              onPressed: () => _handleSave(_currentResult),
             ),
             AppSpacing.vGapXl,
 
@@ -479,6 +830,76 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
             AppSpacing.vGapMd,
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SamplePresetCard extends StatelessWidget {
+  const _SamplePresetCard({
+    super.key,
+    required this.entry,
+    required this.selected,
+    required this.titleColor,
+    required this.bodyColor,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final SalaryEntry entry;
+  final bool selected;
+  final Color titleColor;
+  final Color bodyColor;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      variant: selected ? AppCardVariant.accent : AppCardVariant.outlined,
+      onTap: onTap,
+      semanticLabel: 'Use sample ${entry.role.title} in ${entry.location.city}',
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  '${entry.role.title} · ${entry.location.city}',
+                  style: AppTypography.titleSmall.copyWith(color: titleColor),
+                ),
+              ),
+              if (selected) ...<Widget>[
+                AppSpacing.hGapXs,
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: accentColor,
+                ),
+              ],
+            ],
+          ),
+          AppSpacing.vGapXxs,
+          Text(
+            '${entry.experience.displayName} · ${entry.companySize.label}',
+            style: AppTypography.bodySmall.copyWith(color: bodyColor),
+          ),
+          AppSpacing.vGapXxs,
+          Text(
+            'Current salary: ${CurrencyFormatter.full(entry.baseSalary, entry.currency)} (${entry.currency})',
+            style: AppTypography.labelMedium.copyWith(color: accentColor),
+          ),
+          if (entry.notes.isNotEmpty) ...<Widget>[
+            AppSpacing.vGapXxs,
+            Text(
+              entry.notes,
+              style: AppTypography.bodySmall.copyWith(color: bodyColor),
+            ),
+          ],
+        ],
       ),
     );
   }
