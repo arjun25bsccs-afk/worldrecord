@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fd373f4] - 2026-12-29 18:04:13 IST
+
+- **Progression**: `f3864cb` --> `fd373f4`
+- **Old Commit Hash**: `f3864cb`
+- **New Commit Hash**: `fd373f4`
+- **Timestamp (IST)**: `2026-12-29 18:04:13 IST`
+- **Commit Message**: `feat(forgot-password): add forgot-password screen with demo confirmation`
+
+### Progression Summary
+Added `ForgotPasswordScreen` (`lib/screens/forgot_password_screen.dart`) with `AppTextField` email input, shared `AuthValidators.email` validation, one-tap demo email autofill, keyboard Done submission and a frontend-only simulated delay.
+On valid submission, switches in place via `AnimatedSwitcher` to a demo confirmation card showing the trimmed email, an explicit offline notice that no email was sent and no network request was made, plus `Edit email` (returns to the form with the email preserved) and `Back to sign in` actions, with optional `onResetRequested`, `onBack` and `onSignIn` hooks.
+Reused shared `AuthScreenLayout`, `AppCard`, `AppButton` and theme tokens (no new duplicate layout/card components); narrow 320px button labels were sized to avoid RenderFlex overflow.
+Wired Login's `Forgot password?` action in `lib/main.dart` to push `ForgotPasswordScreen` via `AppPageRoutes.fade` (`/forgot-password`), and added `test/forgot_password_screen_test.dart` (`flutter analyze` clean, 84 `flutter test` tests passing, and `test/models_smoke_test.dart` passing).
+
+### Keylogger Report
+The newest local log is `2026-12-29__18-01-53.log` (49 bytes, last written 2026-12-29 18:03:34 IST, just before this commit's `18:04:13 IST` timestamp).
+Its entire content is `[LCONTROL]` modifier presses followed by `bcommit` (typed around the `commit` request in VS Code). The previous log `2026-12-29__17-31-16.log` also grew from 444 to 1080 bytes since the M7 commit, containing only VS Code and WhatsApp window-focus lines and Ctrl+C / Ctrl+V paste sequences between `17:43:50` and `17:53:22 IST`.
+No keystrokes for implementing M8 Dart source or test files appear in the logs (agent file edits/tool calls do not emit OS keyboard events); all M8 source and tests were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [e56da0e] - 2026-12-29 17:43:02 IST
 
 - **Progression**: `57df3c4` --> `e56da0e`
