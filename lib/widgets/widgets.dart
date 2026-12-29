@@ -20,6 +20,7 @@ export 'app_skeleton.dart';
 export 'app_text_field.dart';
 export 'app_top_bar.dart';
 export 'market_indicator_badge.dart';
+export 'negotiation_guide_cards.dart';
 export 'negotiation_tip_card.dart';
 export 'salary_change_bar_chart.dart';
 export 'salary_comparison_bar.dart';

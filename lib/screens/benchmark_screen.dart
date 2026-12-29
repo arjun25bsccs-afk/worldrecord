@@ -6,6 +6,7 @@ import '../utils/benchmark_form_validators.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
+import 'negotiation_tips_screen.dart';
 import 'salary_comparison_screen.dart';
 import 'salary_distribution_screen.dart';
 
@@ -32,6 +33,7 @@ class BenchmarkScreen extends StatefulWidget {
     this.onBenchmarkSubmitted,
     this.onOpenSalaryComparison,
     this.onOpenSalaryDistribution,
+    this.onOpenNegotiationTips,
   });
 
   final ScrollController? scrollController;
@@ -60,6 +62,10 @@ class BenchmarkScreen extends StatefulWidget {
   /// Defaults to pushing `SalaryDistributionScreen` pre-filled with the
   /// selected role, city, experience and company size.
   final VoidCallback? onOpenSalaryDistribution;
+
+  /// Optional override for opening the M16 negotiation tips guide. Defaults
+  /// to pushing `NegotiationTipsScreen` pre-filled with the selected segment.
+  final VoidCallback? onOpenNegotiationTips;
 
   @override
   State<BenchmarkScreen> createState() => _BenchmarkScreenState();
@@ -420,6 +426,25 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
           initialExperience: _experience,
           initialCompanySize: _companySize,
           initialReferenceSalary: _validPay,
+        ),
+      ),
+    );
+  }
+
+  void _openNegotiationTips() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (widget.onOpenNegotiationTips != null) {
+      widget.onOpenNegotiationTips!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NegotiationTipsScreen(
+          initialRole: _role,
+          initialLocation: _location,
+          initialExperience: _experience,
+          initialCompanySize: _companySize,
+          initialSalary: _validPay,
         ),
       ),
     );
@@ -853,6 +878,14 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
             Text(
               'Tap and hold a script to select and copy.',
               style: AppTypography.bodySmall.copyWith(color: bodyColor),
+            ),
+            AppSpacing.vGapSm,
+            AppButton.outlined(
+              key: const Key('benchmark-open-negotiation-tips-button'),
+              label: 'Open guide',
+              icon: Icons.menu_book_outlined,
+              isExpanded: true,
+              onPressed: _openNegotiationTips,
             ),
             AppSpacing.vGapMd,
             for (int i = 0; i < tips.length; i++) ...<Widget>[

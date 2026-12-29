@@ -5,6 +5,7 @@ import '../widgets/widgets.dart';
 import 'benchmark_screen.dart';
 import 'compare_screen.dart';
 import 'dashboard_screen.dart';
+import 'negotiation_tips_screen.dart';
 import 'profile_screen.dart';
 import 'trends_screen.dart';
 
@@ -22,7 +23,8 @@ import 'trends_screen.dart';
 ///   smoothly scrolls that tab back to the top.
 /// - Home's cross-area shortcuts (`Market ranges`, `Benchmark explorer`,
 ///   `Compare offers`, `Market trends`, avatar / `Profile & privacy`) switch
-///   directly to the corresponding shell tab.
+///   directly to the corresponding shell tab, while `Get tips` and
+///   `Negotiation guide` push the M16 `NegotiationTipsScreen`.
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({
     super.key,
@@ -114,7 +116,8 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
 
   /// Switches to [index] programmatically (clamped to valid destinations).
   void selectTab(int index) {
-    final int clamped = index.clamp(0, MainNavigationScreen.navItems.length - 1);
+    final int clamped =
+        index.clamp(0, MainNavigationScreen.navItems.length - 1);
     if (clamped != _selectedIndex) {
       setState(() => _selectedIndex = clamped);
     }
@@ -151,6 +154,19 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
       );
   }
 
+  void _openNegotiationTips() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NegotiationTipsScreen(
+          onOpenBenchmark: () {
+            Navigator.of(context).pop();
+            selectTab(MainNavigationScreen.benchmarkIndex);
+          },
+        ),
+      ),
+    );
+  }
+
   List<Widget> _buildTabs() {
     return <Widget>[
       DashboardScreen(
@@ -159,6 +175,7 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
         userName: widget.userName,
         scrollController: _scrollControllers[MainNavigationScreen.homeIndex],
         onOpenBenchmark: () => selectTab(MainNavigationScreen.benchmarkIndex),
+        onOpenNegotiationTips: _openNegotiationTips,
         onOpenProfile: () => selectTab(MainNavigationScreen.profileIndex),
         onOpenCompare: () => selectTab(MainNavigationScreen.compareIndex),
         onOpenTrends: () => selectTab(MainNavigationScreen.trendsIndex),
