@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salary_scope/main.dart';
 import 'package:salary_scope/screens/onboarding/onboarding_page_data.dart';
+import 'package:salary_scope/screens/login_screen.dart';
 import 'package:salary_scope/screens/onboarding_screen.dart';
 import 'package:salary_scope/screens/splash_screen.dart';
 import 'package:salary_scope/theme/theme.dart';
@@ -248,7 +249,7 @@ void main() {
     });
   });
 
-  testWidgets('SalaryScopeApp flows Splash -> Onboarding -> completion',
+  testWidgets('SalaryScopeApp flows Splash -> Onboarding -> Login',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const SalaryScopeApp(splashDuration: Duration(milliseconds: 200)),
@@ -263,7 +264,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(OnboardingScreen), findsNothing);
-    expect(find.text('Onboarding complete'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

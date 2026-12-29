@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'navigation/app_routes.dart';
+import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/theme.dart';
@@ -12,14 +13,19 @@ void main() {
 
 /// Root widget for Salary Scope.
 ///
-/// Startup flow: [SplashScreen] -> [OnboardingScreen] -> post-onboarding
-/// destination (login/home screens are implemented in later milestones).
-/// Pass [postSplashBuilder] to override what follows the splash screen.
+/// Startup flow:
+/// [SplashScreen] -> [OnboardingScreen] -> [LoginScreen] -> post-login screen.
+///
+/// Onboarding is pushed onto splash (splash replaces itself), onboarding
+/// completion pushes login so Back can return to onboarding, and login
+/// replaces itself with [postLoginBuilder] on sign-in so Back does not return
+/// to the login form. Pass [postSplashBuilder] to override what follows splash.
 class SalaryScopeApp extends StatelessWidget {
   const SalaryScopeApp({
     super.key,
     this.postSplashBuilder,
     this.splashDuration,
+    this.postLoginBuilder,
   });
 
   /// Custom post-splash destination. Defaults to [OnboardingScreen].
@@ -27,6 +33,10 @@ class SalaryScopeApp extends StatelessWidget {
 
   /// Overrides splash minimum display duration (useful in tests).
   final Duration? splashDuration;
+
+  /// Custom destination after a successful login. Defaults to a minimal
+  /// post-login placeholder until home/dashboard milestones land.
+  final WidgetBuilder? postLoginBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -38,24 +48,31 @@ class SalaryScopeApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       home: SplashScreen(
         duration: splashDuration ?? const Duration(milliseconds: 1600),
-        nextScreenBuilder: postSplashBuilder ??
-            (BuildContext pageContext) => OnboardingScreen(
-                  onFinished: () {
-                    Navigator.of(pageContext).pushReplacement<void, void>(
-                      AppPageRoutes.fade<void>(
-                        builder: (_) => const _PostOnboardingPlaceholder(),
-                        settings: const RouteSettings(name: '/post-onboarding'),
-                      ),
-                    );
-                  },
-                ),
+        nextScreenBuilder: postSplashBuilder ?? _buildOnboarding,
       ),
+    );
+  }
+
+  Widget _buildOnboarding(BuildContext pageContext) {
+    return OnboardingScreen(
+      onFinished: () {
+        Navigator.of(pageContext).push<void>(
+          AppPageRoutes.fade<void>(
+            builder: (BuildContext loginContext) => LoginScreen(
+              nextScreenBuilder: (BuildContext _) =>
+                  postLoginBuilder?.call(loginContext) ??
+                  const _PostLoginPlaceholder(),
+            ),
+            settings: const RouteSettings(name: '/login'),
+          ),
+        );
+      },
     );
   }
 }
 
-class _PostOnboardingPlaceholder extends StatelessWidget {
-  const _PostOnboardingPlaceholder();
+class _PostLoginPlaceholder extends StatelessWidget {
+  const _PostLoginPlaceholder();
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +82,7 @@ class _PostOnboardingPlaceholder extends StatelessWidget {
         automaticallyImplyLeading: false,
       ),
       body: Center(
-        child: Text('Onboarding complete'),
+        child: Text('Signed in to Salary Scope'),
       ),
     );
   }
