@@ -14,6 +14,7 @@ export 'app_loading_overlay.dart';
 export 'app_logo.dart';
 export 'app_nav_item.dart';
 export 'app_navigation_rail.dart';
+export 'app_page_indicator.dart';
 export 'app_skeleton.dart';
 export 'app_text_field.dart';
 export 'app_top_bar.dart';

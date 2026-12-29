@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salary_scope/main.dart';
+import 'package:salary_scope/screens/onboarding_screen.dart';
 import 'package:salary_scope/screens/splash_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('SalaryScopeApp shows branded splash then transitions', (
+  testWidgets('SalaryScopeApp shows splash then onboarding', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const SalaryScopeApp());
@@ -17,7 +18,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SplashScreen), findsNothing);
-    expect(find.text('Salary Scope'), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.text('Know your worth before you negotiate'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
