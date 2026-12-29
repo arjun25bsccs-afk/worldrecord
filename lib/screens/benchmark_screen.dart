@@ -7,6 +7,7 @@ import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
 import 'salary_comparison_screen.dart';
+import 'salary_distribution_screen.dart';
 
 /// Salary benchmark screen (Benchmark tab, M11).
 ///
@@ -30,6 +31,7 @@ class BenchmarkScreen extends StatefulWidget {
     this.onSavedBenchmark,
     this.onBenchmarkSubmitted,
     this.onOpenSalaryComparison,
+    this.onOpenSalaryDistribution,
   });
 
   final ScrollController? scrollController;
@@ -53,6 +55,11 @@ class BenchmarkScreen extends StatefulWidget {
   /// pushing `SalaryComparisonScreen` pre-filled with the entered salary and
   /// segment when all form fields are valid.
   final VoidCallback? onOpenSalaryComparison;
+
+  /// Optional override for opening the M13 salary distribution charts.
+  /// Defaults to pushing `SalaryDistributionScreen` pre-filled with the
+  /// selected role, city, experience and company size.
+  final VoidCallback? onOpenSalaryDistribution;
 
   @override
   State<BenchmarkScreen> createState() => _BenchmarkScreenState();
@@ -395,6 +402,24 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
           initialLocation: _location,
           initialExperience: _experience,
           initialCompanySize: _companySize,
+        ),
+      ),
+    );
+  }
+
+  void _openSalaryDistribution() {
+    if (widget.onOpenSalaryDistribution != null) {
+      widget.onOpenSalaryDistribution!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SalaryDistributionScreen(
+          initialRole: _role,
+          initialLocation: _location,
+          initialExperience: _experience,
+          initialCompanySize: _companySize,
+          initialReferenceSalary: _validPay,
         ),
       ),
     );
@@ -800,6 +825,13 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
               label: 'Salary vs market ranges',
               isExpanded: true,
               onPressed: _openSalaryComparison,
+            ),
+            AppSpacing.vGapSm,
+            AppButton.outlined(
+              key: const Key('benchmark-salary-distribution-button'),
+              label: 'Salary distribution chart',
+              isExpanded: true,
+              onPressed: _openSalaryDistribution,
             ),
             AppSpacing.vGapSm,
             AppButton.outlined(

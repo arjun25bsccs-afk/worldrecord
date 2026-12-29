@@ -6,7 +6,9 @@ import '../models/models.dart';
 import '../theme/theme.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
+import '../utils/salary_distribution.dart';
 import '../widgets/widgets.dart';
+import 'salary_distribution_screen.dart';
 
 /// Trends tab: deterministic sample salary trend charts by role, location
 /// and time horizon.
@@ -20,12 +22,17 @@ class TrendsScreen extends StatefulWidget {
     this.initialRole = sampleFlutterRole,
     this.initialLocation = sampleBengaluru,
     this.initialMonths = 12,
+    this.onOpenSalaryDistribution,
   });
 
   final ScrollController? scrollController;
   final JobRole initialRole;
   final Location initialLocation;
   final int initialMonths;
+
+  /// Optional hook for opening the M13 salary distribution explorer. Defaults
+  /// to pushing `SalaryDistributionScreen` with the selected role and city.
+  final VoidCallback? onOpenSalaryDistribution;
 
   @override
   State<TrendsScreen> createState() => _TrendsScreenState();
@@ -52,14 +59,28 @@ class _TrendsScreenState extends State<TrendsScreen> {
         orElse: () => sampleLocations.first,
       );
 
+  void _openSalaryDistribution() {
+    if (widget.onOpenSalaryDistribution != null) {
+      widget.onOpenSalaryDistribution!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SalaryDistributionScreen(
+          initialRole: _role,
+          initialLocation: _location,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color titleColor = isDark ? AppColors.white : AppColors.navy;
     final Color bodyColor =
         isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
-    final Color accentText =
-        isDark ? AppColors.tealLight : AppColors.tealDark;
+    final Color accentText = isDark ? AppColors.tealLight : AppColors.tealDark;
 
     final List<SalaryTrendPoint> points = MarketBenchmark.trendSeries(
       role: _role,
@@ -288,6 +309,49 @@ class _TrendsScreenState extends State<TrendsScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ),
+            AppSpacing.vGapLg,
+
+            // Salary distribution (M13) — minimum, average & maximum ranges
+            AppCard(
+              key: const Key('trends-salary-distribution-card'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Salary distribution',
+                    style: AppTypography.titleMedium.copyWith(
+                      color: titleColor,
+                    ),
+                  ),
+                  AppSpacing.vGapXxs,
+                  Text(
+                    'Minimum, average and maximum ranges for ${_role.title} '
+                    'in ${_location.city} by experience level ($currency).',
+                    style: AppTypography.bodySmall.copyWith(color: bodyColor),
+                  ),
+                  AppSpacing.vGapMd,
+                  SalaryDistributionBarChart(
+                    key: const Key('trends-salary-distribution-chart'),
+                    points: SalaryDistributionData.datasetFor(
+                      dimension: SalaryDistributionDimension.experience,
+                      role: _role,
+                      location: _location,
+                      experience: sampleMidExperience,
+                      companySize: sampleLarge,
+                    ).points,
+                    currencyCode: currency,
+                    height: 190,
+                  ),
+                  AppSpacing.vGapMd,
+                  AppButton.outlined(
+                    key: const Key('trends-salary-distribution-button'),
+                    label: 'Explore salary distribution',
+                    isExpanded: true,
+                    onPressed: _openSalaryDistribution,
                   ),
                 ],
               ),

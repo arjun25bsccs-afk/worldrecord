@@ -22,5 +22,7 @@ export 'app_top_bar.dart';
 export 'market_indicator_badge.dart';
 export 'negotiation_tip_card.dart';
 export 'salary_comparison_bar.dart';
+export 'salary_distribution_bar_chart.dart';
 export 'salary_range_bar.dart';
+export 'salary_range_distribution_chart.dart';
 export 'trend_bar_chart.dart';
