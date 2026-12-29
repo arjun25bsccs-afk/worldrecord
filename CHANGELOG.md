@@ -4,6 +4,29 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b71d6b4] - 2026-12-29 15:36:05 IST
+
+- **Progression**: `cc29d95` --> `b71d6b4`
+- **Old Commit Hash**: `cc29d95`
+- **New Commit Hash**: `b71d6b4`
+- **Timestamp (IST)**: `2026-12-29 15:36:05 IST`
+- **Commit Message**: `feat(onboarding): add four-page onboarding flow with navigation`
+
+### Progression Summary
+Added `OnboardingScreen` (`lib/screens/onboarding_screen.dart`) with a four-page `PageView` flow covering Salary Scope introduction, salary benchmarking, anonymous salary sharing and main features, plus Next, Back (top bar and swipe), Skip, tappable page indicators and a final Get started CTA.
+Added immutable page content in `lib/screens/onboarding/onboarding_page_data.dart` and vector illustrations (`CustomPaint` + `AppCard`) in `lib/screens/onboarding/onboarding_illustrations.dart` with zero image or network dependencies.
+Added reusable `AppPageIndicator` (`lib/widgets/app_page_indicator.dart`) and exported it via `lib/widgets/widgets.dart`.
+Wired splash to transition to onboarding by default in `lib/main.dart` and updated `test/app_smoke_test.dart` accordingly.
+Added `test/onboarding_screen_test.dart` (10 tests) and fixed a horizontal header overflow in the median snapshot card (`flutter analyze` clean and all 44 `flutter test` tests passing).
+
+### Keylogger Report
+The newest local log is `2026-12-29__15-04-12.log` (1338 bytes, last written 2026-12-29 15:35:48 IST), which predates this commit's timestamp (`15:36:05 IST`).
+Its appended entries capture Ctrl modifier/CapsLock keystrokes, Ctrl+C/Ctrl+V in WhatsApp Beta and VS Code, and the word `COMMIT` typed into the opencode VS Code window.
+No keystrokes in the available logs correspond to writing the onboarding, indicator or test Dart files, which were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [eb2cbb5] - 2026-12-29 15:26:49 IST
 
 - **Progression**: `c345e90` --> `eb2cbb5`
