@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'navigation/app_routes.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/register_screen.dart';
@@ -69,6 +70,14 @@ class SalaryScopeApp extends StatelessWidget {
 
   Widget _buildLogin(BuildContext loginContext) {
     return LoginScreen(
+      onForgotPassword: () {
+        Navigator.of(loginContext).push<void>(
+          AppPageRoutes.fade<void>(
+            builder: (_) => const ForgotPasswordScreen(),
+            settings: const RouteSettings(name: '/forgot-password'),
+          ),
+        );
+      },
       onCreateAccount: () {
         Navigator.of(loginContext).push<void>(
           AppPageRoutes.fade<void>(
