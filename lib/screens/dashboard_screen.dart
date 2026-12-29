@@ -9,6 +9,8 @@ import '../widgets/widgets.dart';
 ///
 /// Sections on Home:
 /// 1. Welcome section (greeting, role/location pills, profile avatar).
+/// 1b. Segment filters (job role, city, experience and company size; each
+/// defaults to `All`, and the Recent activity list updates accordingly).
 /// 2. Salary overview (`AppCard.hero` navy snapshot, range bar, stat tiles).
 /// 3. Quick actions (check pay, add local salary entry, tips, market ranges).
 /// 4. Navigation shortcuts (cards jumping to shell tabs / local sheets).
@@ -161,6 +163,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late final List<SalaryEntry> _entries;
   int _addedCount = 0;
 
+  /// Selected segment filter values; `null` means `All`.
+  late String? _roleId;
+  late String? _locationId;
+  late int? _experienceMinYears;
+  late String? _sizeId;
+
   BenchmarkResult get _benchmark => widget.benchmark ?? sampleBenchmarkResult;
 
   @override
@@ -169,6 +177,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _entries = List<SalaryEntry>.of(
       widget.initialEntries ?? DashboardScreen.defaultRecentEntries(),
     );
+    _roleId = null;
+    _locationId = null;
+    _experienceMinYears = null;
+    _sizeId = null;
+  }
+
+  void _resetFilters() {
+    setState(() {
+      _roleId = null;
+      _locationId = null;
+      _experienceMinYears = null;
+      _sizeId = null;
+    });
+  }
+
+  bool _entryMatchesFilters(SalaryEntry entry) {
+    if (_roleId != null && entry.role.id != _roleId) return false;
+    if (_locationId != null && entry.location.id != _locationId) {
+      return false;
+    }
+    if (_experienceMinYears != null &&
+        entry.experience.minYears != _experienceMinYears) {
+      return false;
+    }
+    if (_sizeId != null && entry.companySize.id != _sizeId) return false;
+    return true;
+  }
+
+  List<SalaryEntry> get _filteredEntries {
+    if (_roleId == null &&
+        _locationId == null &&
+        _experienceMinYears == null &&
+        _sizeId == null) {
+      return _entries;
+    }
+    return _entries.where(_entryMatchesFilters).toList();
   }
 
   String _initials(String name) {
@@ -565,7 +609,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 AppSpacing.vGapMd,
-                for (int i = 0; i < sampleNegotiationTips.length; i++) ...<Widget>[
+                for (int i = 0;
+                    i < sampleNegotiationTips.length;
+                    i++) ...<Widget>[
                   if (i > 0) AppSpacing.vGapSm,
                   NegotiationTipCard(tip: sampleNegotiationTips[i]),
                 ],
@@ -710,6 +756,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               AppSpacing.vGapXl,
 
+              // 1b. Segment filters
+              _buildSegmentFiltersCard(isDark: isDark),
+              AppSpacing.vGapXl,
+
               // 2. Salary overview
               const _SectionHeader(
                 title: 'Salary overview',
@@ -791,23 +841,133 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _SectionHeader(
                 title: 'Recent activity',
                 subtitle:
-                    '${_entries.length} sample records · Stored on this device',
+                    '${_filteredEntries.length} sample records · Stored on this device',
               ),
               AppSpacing.vGapSm,
-              for (int i = 0; i < _entries.length; i++) ...<Widget>[
+              for (int i = 0; i < _filteredEntries.length; i++) ...<Widget>[
                 if (i > 0) AppSpacing.vGapSm,
                 _ActivityCard(
-                  key: Key('dashboard-activity-item-${_entries[i].id}'),
-                  entry: _entries[i],
-                  dateLabel: _shortDate(_entries[i].recordedAt),
+                  key: Key('dashboard-activity-item-${_filteredEntries[i].id}'),
+                  entry: _filteredEntries[i],
+                  dateLabel: _shortDate(_filteredEntries[i].recordedAt),
                   isDark: isDark,
-                  onTap: () => _handleActivityTap(_entries[i]),
+                  onTap: () => _handleActivityTap(_filteredEntries[i]),
                 ),
               ],
               AppSpacing.vGapMd,
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildSegmentFiltersCard({required bool isDark}) {
+    final Color titleColor = isDark ? AppColors.white : AppColors.navy;
+    final String roleValue = _roleId ?? 'all';
+    final String locationValue = _locationId ?? 'all';
+    final int? experienceValue = _experienceMinYears;
+    final String sizeValue = _sizeId ?? 'all';
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Segment filters',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(color: titleColor),
+                ),
+              ),
+              AppButton.text(
+                key: const Key('dashboard-reset-filters-button'),
+                label: 'Reset',
+                isCompact: true,
+                onPressed: _resetFilters,
+              ),
+            ],
+          ),
+          AppSpacing.vGapXs,
+          KeyedSubtree(
+            key: const Key('dashboard-role-dropdown'),
+            child: AppDropdownField<String>(
+              key: ValueKey<String>('dash-role-$roleValue'),
+              label: 'Job role',
+              initialValue: roleValue,
+              options: <AppDropdownOption<String>>[
+                const AppDropdownOption<String>(value: 'all', label: 'All'),
+                for (final JobRole role in sampleJobRoles)
+                  AppDropdownOption<String>(value: role.id, label: role.title),
+              ],
+              onChanged: (String? value) {
+                setState(() => _roleId = value == 'all' ? null : value);
+              },
+            ),
+          ),
+          AppSpacing.vGapSm,
+          KeyedSubtree(
+            key: const Key('dashboard-city-dropdown'),
+            child: AppDropdownField<String>(
+              key: ValueKey<String>('dash-city-$locationValue'),
+              label: 'City',
+              initialValue: locationValue,
+              options: <AppDropdownOption<String>>[
+                const AppDropdownOption<String>(value: 'all', label: 'All'),
+                for (final Location location in sampleLocations)
+                  AppDropdownOption<String>(
+                    value: location.id,
+                    label: location.city,
+                  ),
+              ],
+              onChanged: (String? value) {
+                setState(() => _locationId = value == 'all' ? null : value);
+              },
+            ),
+          ),
+          AppSpacing.vGapSm,
+          KeyedSubtree(
+            key: const Key('dashboard-experience-dropdown'),
+            child: AppDropdownField<int>(
+              key: ValueKey<String>('dash-exp-${experienceValue ?? -1}'),
+              label: 'Experience',
+              initialValue: experienceValue ?? -1,
+              options: <AppDropdownOption<int>>[
+                const AppDropdownOption<int>(value: -1, label: 'All'),
+                for (final ExperienceRange exp in sampleExperienceRanges)
+                  AppDropdownOption<int>(
+                    value: exp.minYears,
+                    label: exp.displayName,
+                  ),
+              ],
+              onChanged: (int? value) {
+                setState(() {
+                  _experienceMinYears =
+                      (value == null || value == -1) ? null : value;
+                });
+              },
+            ),
+          ),
+          AppSpacing.vGapSm,
+          KeyedSubtree(
+            key: const Key('dashboard-size-dropdown'),
+            child: AppDropdownField<String>(
+              key: ValueKey<String>('dash-size-$sizeValue'),
+              label: 'Company size',
+              initialValue: sizeValue,
+              options: <AppDropdownOption<String>>[
+                const AppDropdownOption<String>(value: 'all', label: 'All'),
+                for (final CompanySize size in sampleCompanySizes)
+                  AppDropdownOption<String>(value: size.id, label: size.label),
+              ],
+              onChanged: (String? value) {
+                setState(() => _sizeId = value == 'all' ? null : value);
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -978,7 +1138,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
-
 }
 
 class _SectionHeader extends StatelessWidget {

@@ -625,4 +625,217 @@ void main() {
       },
     );
   });
+
+  group('DashboardScreen segment filters', () {
+    Future<void> selectFilterOption(
+      WidgetTester tester,
+      Key outerKey,
+      String optionLabel,
+    ) async {
+      await _tapVisible(tester, find.byKey(outerKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(optionLabel).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('renders the four segment filters with All selected',
+        (WidgetTester tester) async {
+      _setViewSize(tester, const Size(390, 844));
+      await tester.pumpWidget(_wrap(const DashboardScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('dashboard-role-dropdown')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard-city-dropdown')), findsOneWidget);
+      expect(
+        find.byKey(const Key('dashboard-experience-dropdown')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('dashboard-size-dropdown')), findsOneWidget);
+      expect(
+        find.byKey(const Key('dashboard-reset-filters-button')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('4 sample records · Stored on this device'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-001')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-002')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-003')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-004')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('role filter updates the recent activity list',
+        (WidgetTester tester) async {
+      _setViewSize(tester, const Size(390, 844));
+      await tester.pumpWidget(_wrap(const DashboardScreen()));
+      await tester.pumpAndSettle();
+
+      await selectFilterOption(
+        tester,
+        const Key('dashboard-role-dropdown'),
+        'Senior Backend Engineer',
+      );
+
+      expect(
+        find.text('2 sample records · Stored on this device'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-002')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-004')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-001')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-003')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('city filter updates the recent activity list',
+        (WidgetTester tester) async {
+      _setViewSize(tester, const Size(390, 844));
+      await tester.pumpWidget(_wrap(const DashboardScreen()));
+      await tester.pumpAndSettle();
+
+      await selectFilterOption(
+        tester,
+        const Key('dashboard-city-dropdown'),
+        'London',
+      );
+
+      expect(
+        find.text('1 sample records · Stored on this device'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-003')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-001')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('experience filter updates the recent activity list',
+        (WidgetTester tester) async {
+      _setViewSize(tester, const Size(390, 844));
+      await tester.pumpWidget(_wrap(const DashboardScreen()));
+      await tester.pumpAndSettle();
+
+      await selectFilterOption(
+        tester,
+        const Key('dashboard-experience-dropdown'),
+        '6–10 years',
+      );
+
+      expect(
+        find.text('1 sample records · Stored on this device'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-002')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-001')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('company size filter updates the recent activity list',
+        (WidgetTester tester) async {
+      _setViewSize(tester, const Size(390, 844));
+      await tester.pumpWidget(_wrap(const DashboardScreen()));
+      await tester.pumpAndSettle();
+
+      await selectFilterOption(
+        tester,
+        const Key('dashboard-size-dropdown'),
+        'Large (501–5,000)',
+      );
+
+      expect(
+        find.text('1 sample records · Stored on this device'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-001')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-002')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reset restores the All defaults', (WidgetTester tester) async {
+      _setViewSize(tester, const Size(390, 844));
+      await tester.pumpWidget(_wrap(const DashboardScreen()));
+      await tester.pumpAndSettle();
+
+      await selectFilterOption(
+        tester,
+        const Key('dashboard-role-dropdown'),
+        'Senior Backend Engineer',
+      );
+      expect(
+        find.text('2 sample records · Stored on this device'),
+        findsOneWidget,
+      );
+
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('dashboard-reset-filters-button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('4 sample records · Stored on this device'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-001')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-002')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-003')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-activity-item-entry-004')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
