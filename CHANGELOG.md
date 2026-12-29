@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e56da0e] - 2026-12-29 17:43:02 IST
+
+- **Progression**: `57df3c4` --> `e56da0e`
+- **Old Commit Hash**: `57df3c4`
+- **New Commit Hash**: `e56da0e`
+- **Timestamp (IST)**: `2026-12-29 17:43:02 IST`
+- **Commit Message**: `feat(register): add account registration screen with validation`
+
+### Progression Summary
+Added `RegisterScreen` (`lib/screens/register_screen.dart`) with full name, email, password and confirm password fields built on `AppTextField` (independent password visibility toggles on both password fields), `Form` validation and frontend-only demo submission (simulated loading delay, `onRegistered` callback or `pushReplacement` navigation / snackbar, and no real authentication or network calls).
+Extracted shared validation into `lib/utils/auth_validators.dart` (`AuthValidators`: name, email, password, confirm password) and refactored `LoginScreen` to delegate to it; added an optional `Create account` link on `LoginScreen`.
+Extracted the shared responsive navy hero + form scaffold into `lib/widgets/app_auth_layout.dart` (`AuthScreenLayout`, exported from `widgets.dart`), removed the duplicated private layout widgets from `login_screen.dart`, and wrapped `AppLogo.horizontal` text in `Flexible`.
+Wired Login -> Register -> Login / post-login navigation in `lib/main.dart` and added `test/register_screen_test.dart` (`flutter analyze` clean, `flutter test` 73/73 passing).
+
+### Keylogger Report
+The newest local log is `2026-12-29__17-31-16.log` (444 bytes, last written 2026-12-29 17:42:54 IST, just before this commit's `17:43:02 IST` timestamp).
+Appended content since the previous commit is limited to VS Code terminal input `commiy[BACKSPACE]t` and a Ctrl+C / Ctrl+V paste of `commit` at 2026-12-29T17:35:50 (from the previous M6 commit request), plus window-focus entries for VS Code and WhatsApp Beta.
+No keystrokes for implementing M7 or for the current M7 `commit` prompt appear in the log content (agent file edits/tool calls do not emit OS keyboard events). All M7 source and tests were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [6496d65] - 2026-12-29 17:32:55 IST
 
 - **Progression**: `75482d0` --> `6496d65`
