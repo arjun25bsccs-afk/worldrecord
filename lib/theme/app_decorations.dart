@@ -80,6 +80,19 @@ abstract final class AppDecorations {
         ),
       );
 
+  /// Dark-surface counterpart to [tealAccentCard] for dark mode (navy fill,
+  /// teal border so white text remains high-contrast).
+  static BoxDecoration get tealAccentCardDark => BoxDecoration(
+        color: AppColors.darkSurfaceElevated,
+        borderRadius: AppRadii.radiusLg,
+        border: Border.fromBorderSide(
+          BorderSide(
+            color: AppColors.tealLight.withValues(alpha: 0.45),
+            width: AppSpacing.borderWidth,
+          ),
+        ),
+      );
+
   /// Compact outlined container for grouped form fields or chips.
   static BoxDecoration get outlinedBox => BoxDecoration(
         color: AppColors.white,

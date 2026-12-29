@@ -1,0 +1,18 @@
+/// Barrel export for Salary Scope's canonical reusable widgets.
+///
+/// One widget family per UI primitive — configure via parameters, enums and
+/// factory constructors rather than defining duplicate widgets in screens.
+library;
+
+export 'app_bottom_nav.dart';
+export 'app_button.dart';
+export 'app_card.dart';
+export 'app_dropdown_field.dart';
+export 'app_icon_button.dart';
+export 'app_loading_indicator.dart';
+export 'app_loading_overlay.dart';
+export 'app_nav_item.dart';
+export 'app_navigation_rail.dart';
+export 'app_skeleton.dart';
+export 'app_text_field.dart';
+export 'app_top_bar.dart';
