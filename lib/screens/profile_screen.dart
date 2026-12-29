@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import '../utils/anonymous_submission.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
+import 'anonymous_salary_submission_screen.dart';
 
-/// Profile tab: demo identity card, local-only preferences, privacy notice and
-/// Sign out.
+/// Profile tab: demo identity card, local-only preferences, privacy notice,
+/// anonymous salary submission entry point and Sign out.
 ///
 /// All toggles and dropdown selections are session-local (in memory) and are
 /// preserved across tab switches by the shell's `IndexedStack`.
@@ -17,6 +19,8 @@ class ProfileScreen extends StatefulWidget {
     this.userName = 'Arjun',
     this.email = demoEmail,
     this.onSignOut,
+    this.onOpenAnonymousSubmission,
+    this.submissionStore,
   });
 
   static const String demoEmail = 'demo@salaryscope.app';
@@ -25,6 +29,15 @@ class ProfileScreen extends StatefulWidget {
   final String userName;
   final String email;
   final VoidCallback? onSignOut;
+
+  /// Optional override for opening the M15 anonymous salary submission screen.
+  /// Defaults to pushing [AnonymousSalarySubmissionScreen] sharing this
+  /// profile's session-local submission store.
+  final VoidCallback? onOpenAnonymousSubmission;
+
+  /// Optional externally supplied local-only submission store. When omitted,
+  /// ProfileScreen keeps one session-local store across pushes.
+  final AnonymousSubmissionStore? submissionStore;
 
   static String initialsFor(String name) {
     final List<String> parts = name
@@ -48,6 +61,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _anonymousSharing = false;
   bool _payAlerts = true;
   String _preferredCurrency = 'INR';
+
+  late final AnonymousSubmissionStore _submissionStore =
+      widget.submissionStore ?? AnonymousSubmissionStore();
+
+  void _openAnonymousSubmission() {
+    if (widget.onOpenAnonymousSubmission != null) {
+      widget.onOpenAnonymousSubmission!();
+      return;
+    }
+    Navigator.of(context)
+        .push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnonymousSalarySubmissionScreen(
+          store: _submissionStore,
+          onSubmitted: (_) {
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
+    )
+        .then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context)
@@ -88,8 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final Color titleColor = isDark ? AppColors.white : AppColors.navy;
     final Color bodyColor =
         isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
-    final Color accentText =
-        isDark ? AppColors.tealLight : AppColors.tealDark;
+    final Color accentText = isDark ? AppColors.tealLight : AppColors.tealDark;
 
     final double previewAmount = MarketBenchmark.convert(
       1650000,
@@ -283,7 +319,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Sample median preview: ${CurrencyFormatter.full(previewAmount.roundToDouble(), _preferredCurrency)}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(color: titleColor),
+                      style:
+                          AppTypography.bodySmall.copyWith(color: titleColor),
                     ),
                   ),
                 ],
@@ -318,6 +355,62 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     'Benchmarks, comparisons and profile preferences in this demo stay on this device. No salary details are uploaded and no emails are sent.',
                     style: AppTypography.bodyMedium.copyWith(color: bodyColor),
+                  ),
+                ],
+              ),
+            ),
+            AppSpacing.vGapMd,
+
+            // Anonymous salary submission entry (M15)
+            AppCard(
+              key: const Key('profile-anonymous-card'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(
+                        Icons.volunteer_activism_outlined,
+                        size: AppSpacing.iconSm,
+                        color: accentText,
+                      ),
+                      AppSpacing.hGapXs,
+                      Expanded(
+                        child: Text(
+                          'Contribute anonymously',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.titleMedium.copyWith(
+                            color: titleColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vGapXs,
+                  Text(
+                    'Submit job role, experience, city, company size and salary '
+                    'without your name, email or employer name. Stored in local '
+                    'memory for this session only.',
+                    style: AppTypography.bodySmall.copyWith(color: bodyColor),
+                  ),
+                  AppSpacing.vGapXs,
+                  Text(
+                    '${_submissionStore.count} local ${_submissionStore.count == 1 ? 'entry' : 'entries'} in this session',
+                    key: const Key('profile-anonymous-count'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelMedium.copyWith(
+                      color: accentText,
+                    ),
+                  ),
+                  AppSpacing.vGapSm,
+                  AppButton.primary(
+                    key: const Key('profile-anonymous-submit-button'),
+                    label: 'Submit salary',
+                    isExpanded: true,
+                    onPressed: _openAnonymousSubmission,
                   ),
                 ],
               ),
