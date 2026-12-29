@@ -1,0 +1,18 @@
+# Build output and Dart/Flutter tooling
+.dart_tool/
+.packages
+pubspec.lock
+build/
+*.cache.dill*
+**/.idea/
+**/*.iml
+**/android/.gradle/
+**/android/local.properties
+**/.flutter-plugins-dependencies
+
+# Local session logs stay local; folders are kept via .gitkeep
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db

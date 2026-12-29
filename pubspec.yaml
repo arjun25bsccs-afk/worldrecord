@@ -1,0 +1,7 @@
+name: salary_scope
+description: "Salary Scope — offline-first salary benchmarking and negotiation insights."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"

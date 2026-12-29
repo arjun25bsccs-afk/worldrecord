@@ -1,35 +1,52 @@
 # Salary Scope
 
-Salary Scope is an offline-first Flutter mobile app for tracking personal salary and
-compensation. It helps salaried employees and contractors understand their monthly
-take-home pay, see how gross earnings split into components, and follow deductions and
-pay trends over time.
+Salary Scope is an offline-first Flutter app for **salary benchmarking and negotiation
+insights**. It lets users enter their compensation, compare it against market ranges for
+their job role, location, experience and company size, and see practical negotiation tips.
 
-> M01 baseline: no app code exists yet. The purpose and features below define the
-> scope to be confirmed and broken into milestones in `IMPLEMENTATION_PLAN.md` (M02).
+> M02 status: core Dart models are implemented in `lib/models/`; the Flutter UI
+> (screens, routes, theme) is scaffolded in later milestones.
 
 ## App purpose
 
-- **Statement:** A personal salary tracker for people who want a clear, private view of
-  what they earn, what is deducted, and how their take-home pay changes month to month.
-- **Outcome:** Open the app to see the current month's net pay at a glance, record or
-  edit a payslip in a few taps, and browse monthly history and breakdowns — entirely
-  offline, with no account or login required.
+- **Statement:** A private salary benchmarking companion for employees and contractors
+  who want to know how their pay compares to the market for their role, location,
+  experience and company size, and how to negotiate effectively.
+- **Outcome:** Open the app, enter or select a salary entry, see the market range,
+  percentile and difference from the median for that slice, and read prioritized
+  negotiation tips — entirely offline, with no account or login required.
 
-## Proposed frontend features
+## Frontend features (proposed)
 
 | Area | Feature |
 |---|---|
-| Overview | Current-month net/take-home pay, gross vs deductions summary, month selector, recent entries |
-| Payslips | Add, edit and delete salary records with earnings items (base, bonus, allowance, overtime) and deductions (tax, provident fund, insurance, other), plus date and notes |
-| Insights | Month-by-month take-home trend, earnings/deduction category breakdown, comparison with the previous month, year-to-date totals and averages |
-| Settings | Display currency, theme mode (system/light/dark), local data export/import and reset |
-| Chrome/Android | Material 3 light + dark themes, responsive layout, bottom navigation (Overview, Payslips, Insights, Settings) |
+| Benchmark | Compare a `SalaryEntry` against a `SalaryRange` for a `JobRole`, `Location`, `ExperienceRange` and `CompanySize`; show percentile, median difference and confidence |
+| Salary entry | Add/edit base salary, bonus and equity, currency and pay period with safe numeric parsing |
+| Insights | Earnings breakdown, market position (below market / competitive / above market), sample size and data freshness |
+| Negotiation tips | Role-aware, priority-ordered `NegotiationTip` cards with suggested scripts |
+| Shell & theming | Material 3 light + dark themes, responsive layout for Android and Chrome web preview, bottom navigation |
 
 ## Non-goals
 
 No login, cloud sync, employer/payroll administration, bank integrations, or tax filing.
-All data stays on the device (offline-first).
+Sample benchmark figures are illustrative offline data until a dataset is bundled.
+
+## Data models (`lib/models/`)
+
+| Model | Responsibility |
+|---|---|
+| `SalaryEntry` | A compensation observation: role, location, experience, company size, base/bonus/equity, currency, period, notes |
+| `JobRole` | Job title, family, seniority level and description |
+| `Location` | City, country, region, cost-of-living index, remote-friendliness |
+| `ExperienceRange` | Years-of-experience bucket with label and containment check |
+| `CompanySize` | Employee-count band with label and containment check |
+| `SalaryRange` | Min/max/median, currency, period, sample size, timestamp |
+| `BenchmarkResult` | Entry vs range outcome: percentile, difference, market position, confidence and tips |
+| `NegotiationTip` | Role-aware guidance with category, priority and suggested script |
+
+All models are pure Dart with zero external dependencies, defensive `fromJson` parsing,
+sensible defaults, `toJson`, `copyWith`, value equality and sample objects in
+`lib/models/sample_data.dart`.
 
 ## Template conventions
 
@@ -38,7 +55,7 @@ kept intact as a nested repository:
 
 | Folder | Role |
 |---|---|
-| `Common-Template/Source-Code/` | Flutter project; all `flutter` commands run from here |
+| `Common-Template/Source-Code/` | Template Flutter project; all `flutter` commands run from here |
 | `Common-Template/setup/` | Commit-progression agent, `AGENTS.md`, `COMMIT_COMMAND.md`, Windows keylogger |
 | `Common-Template/assets/screenshots/` | Numbered development screenshots (`NN-short-name.png`) |
 | `Common-Template/apk/` | Release `.apk` / `.aab` copied here after build (generated, not hand-edited) |
@@ -48,11 +65,15 @@ plan → structure and first push → milestone implementation with analyze/test
 release artifacts and final report. `Common-Template/opencode.json` wires the nested
 commit skill and `/commit` command without duplicating `.agents/` at the template root.
 
-## Quick start (after M03 scaffolds the app)
+App-specific source code lives at the repository root (`lib/`, `test/`, `pubspec.yaml`)
+so it is versioned in the Salary Scope repository while the template stays reusable.
+
+## Quick start (after UI scaffolding)
 
 ```powershell
-cd Common-Template\Source-Code
 flutter pub get
+dart analyze
+dart run test/models_smoke_test.dart
 flutter run -d chrome --web-port=8080
 flutter run                     # connected Android device / emulator
 ```
@@ -61,8 +82,9 @@ flutter run                     # connected Android device / emulator
 
 | Milestone | Status | Scope |
 |---|---|---|
-| M01 | Done | Audit template, tooling and git state; define Salary Scope purpose and frontend scope |
-| M02 | Planned | Write `IMPLEMENTATION_PLAN.md` (screens, data model, theme, milestones, verification) |
-| M03–M06 | Planned | Scaffold and implement the Flutter app incrementally per `Common-Template/PROMPT.md` |
+| M01 | Done | Audit template, tooling and git state; define initial scope |
+| M02 | Done | Define pure-Dart benchmarking models with safe parsing, defaults and sample objects |
+| M03+ | Planned | Flutter project UI, routes, theme and incremental feature milestones per `Common-Template/PROMPT.md` |
 
-See [docs/M01-PROJECT-AUDIT.md](docs/M01-PROJECT-AUDIT.md) for the full audit record.
+See [docs/M01-PROJECT-AUDIT.md](docs/M01-PROJECT-AUDIT.md) and
+[docs/M02-DART-MODELS.md](docs/M02-DART-MODELS.md) for details.
