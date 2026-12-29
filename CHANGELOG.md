@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6496d65] - 2026-12-29 17:32:55 IST
+
+- **Progression**: `75482d0` --> `6496d65`
+- **Old Commit Hash**: `75482d0`
+- **New Commit Hash**: `6496d65`
+- **Timestamp (IST)**: `2026-12-29 17:32:55 IST`
+- **Commit Message**: `feat(login): add responsive demo login screen with validation`
+
+### Progression Summary
+Added `LoginScreen` (`lib/screens/login_screen.dart`) as a responsive frontend-only sign-in UI with email and password fields, `Form`-based validation (empty/invalid email and password length), and the reusable `AppTextField` built-in password visibility toggle.
+Included demo-only affordances: one-tap demo credential autofill (`demo@salaryscope.app`), simulated sign-in loading, forgot-password demo feedback, and no backend or network calls.
+Implemented responsive layout (wide navy brand panel for tablet/desktop and compact single-column form for phones) with dark-theme-safe styling.
+Updated `lib/main.dart` to route Splash → Onboarding → Login (push so Back returns to onboarding) and Login → post-login placeholder via replacement; added `test/login_screen_test.dart` and updated `test/onboarding_screen_test.dart` for the new flow (`flutter analyze` clean, `flutter test` 58/58 passing).
+
+### Keylogger Report
+The newest local log is `2026-12-29__17-31-16.log` (171 bytes, last written 2026-12-29 17:32:41 IST), which predates this commit's timestamp (`17:32:55 IST`).
+It contains only Windows lock-screen and Microsoft Edge window-focus lines with a short digit sequence (`222008`), with no prompt/code/command keystrokes relevant to this login-screen implementation.
+No keystrokes in the available logs correspond to writing the login screen or tests, which were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [b71d6b4] - 2026-12-29 15:36:05 IST
 
 - **Progression**: `cc29d95` --> `b71d6b4`
