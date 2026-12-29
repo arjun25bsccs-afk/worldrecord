@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c9dd12b] - 2026-12-29 21:02:05 IST
+
+- **Progression**: `7795609` --> `c9dd12b`
+- **Old Commit Hash**: `7795609`
+- **New Commit Hash**: `c9dd12b`
+- **Timestamp (IST)**: `2026-12-29 21:02:05 IST`
+- **Commit Message**: `feat(dashboard): add job role, city, experience and company size filters`
+
+### Progression Summary
+Implemented M17 (Create job role and city filters) offline-first in Flutter with `material_ui` by extending `DashboardScreen` (`lib/screens/dashboard_screen.dart`) with a "Segment filters" card placed between the welcome section and the salary overview. The card reuses the canonical `AppCard`, `AppButton` and `AppDropdownField` components and adds four frontend filters — Job role, City, Experience and Company size — each with an `All` default option; the selected values are stored as nullable filter state where `null` means `All`, and a Reset button (`dashboard-reset-filters-button`) restores the defaults.
+The Recent activity section now renders the filtered sample records: entries are matched against every selected filter (role id, location id, experience minYears, company size id), the record count in the section subtitle updates accordingly, and the activity item keys follow the filtered list. With no filter selected, all sample records remain visible, so existing behavior is preserved.
+Added `test/dashboard_screen_test.dart` coverage in a new `DashboardScreen segment filters` group (6 tests: filter controls render with `All` selected, role/city/experience/company-size selections update the visible records, and Reset restores the defaults). Pre-commit verification: `flutter analyze` (No issues found), `flutter test` (269/269 passed), `dart run test/models_smoke_test.dart` (passed, 22 sample objects / 8 models).
+
+### Keylogger Report
+The newest local log is `2026-12-29__20-03-47.log` (1,312 bytes, last written `2026-12-29 20:59:42 IST`, about 2 minutes and 26 seconds before this commit's `21:02:05 IST` timestamp). Its content is a `[Window: YouTube - at 2026-12-29T20:03:47]` focus marker with a `t` keystroke, `[Window: opencode - final app - Visual Studio Code - at 2026-12-29T20:10:33]` with Ctrl+B modifier bursts, `[Window: SOCS-Elite-WR-2027/25BCS007: Student repository - ARJUN MB - 25BCS007 - Google Chrome - at 2026-12-29T20:13:54]` with `co` and `uho` fragments plus backspaces, `[Window: opencode - final app - Visual Studio Code - at 2026-12-29T20:26:17]` with a `c_[BACKSPACE]ommet[BACKSPACE][BACKSPACE]it` commit-fragment correction, plus since the previous entry a burst of `[LCONTROL]` modifier presses, a `[Window: WhatsApp Beta - at 2026-12-29T20:34:06]` ctrl+c marker, and `[Window: opencode - final app - Visual Studio Code - at 2026-12-29T20:34:09]` ctrl+v and Ctrl+b modifier bursts.
+Since the previous M16 changelog entry recorded 650 bytes at `20:26:29 IST`, the file grew by 662 bytes. The previous log `2026-12-29__19-02-54.log` remained unchanged at 2,132 bytes, and the log `2026-12-29__18-01-53.log` remained unchanged at 1,539 bytes.
+No keystrokes in the available logs correspond to writing the M17 Dart source or test files, which were written directly by the coding agent; the only commit-related text present is the `commit` fragment matching the user's `commit` request.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [cbe12f5] - 2026-12-29 20:27:08 IST
 
 - **Progression**: `1c98693` --> `cbe12f5`
