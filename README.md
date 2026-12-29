@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Salary Scope
 
 Salary Scope is an offline-first Flutter app for **salary benchmarking and negotiation
@@ -88,3 +89,6 @@ flutter run                     # connected Android device / emulator
 
 See [docs/M01-PROJECT-AUDIT.md](docs/M01-PROJECT-AUDIT.md) and
 [docs/M02-DART-MODELS.md](docs/M02-DART-MODELS.md) for details.
+=======
+# final-mobile-app-
+>>>>>>> 012c031048a1a0517f1f178c206e45c5a484cceb
