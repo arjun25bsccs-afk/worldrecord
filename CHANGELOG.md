@@ -4,6 +4,30 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [59e2525] - 2026-12-29 18:27:45 IST
+
+- **Progression**: `43a993f` --> `59e2525`
+- **Old Commit Hash**: `43a993f`
+- **New Commit Hash**: `59e2525`
+- **Timestamp (IST)**: `2026-12-29 18:27:45 IST`
+- **Commit Message**: `feat(navigation): add five-tab bottom navigation shell and screens`
+
+### Progression Summary
+Added `MainNavigationScreen` (`lib/screens/main_navigation_screen.dart`) as the primary post-login shell owning five destinations — Home, Benchmark, Compare, Trends and Profile — from one shared `navItems` list rendered through `AppBottomNav` on compact screens (`< 840px`) and `AppNavigationRail` on wide screens (rail at `>= 840px`, extended at `>= 1200px`), with one `AppTopBar` per tab.
+Used `IndexedStack` with per-tab `ScrollController` instances so selected tab index, scroll offsets, text inputs, dropdown selections, switches and Home's locally added entries all survive tab switches; re-tapping the active tab smoothly scrolls back to top.
+Refactored `DashboardScreen` to serve as the embedded Home tab body (plus standalone Home mode) with cross-tab shortcut callbacks to Benchmark, Compare, Trends and Profile, and moved Sign out to the new `ProfileScreen` tab with `pushAndRemoveUntil` reset to a fresh `LoginScreen` in `lib/main.dart`.
+Built out the four remaining tabs offline-first with bundled sample data: `BenchmarkScreen` (role/location/experience/size filters, optional pay comparison, `AppCard.hero` + `SalaryRangeBar`, local snapshot save and negotiation tips), `CompareScreen` (Offer A vs Offer B base/bonus/equity editors, offline FX currency conversion, breakdown table, swap and native-currency market range cards), `TrendsScreen` (role/location filters, 6M/1Y/3Y horizons, cross-role growth bars and negotiation timing tip) and `ProfileScreen` (demo identity card, session-local switches, preferred-currency preview, reset defaults, offline-first privacy note and Sign out).
+Shared math and widgets without duplication: pure-Dart `MarketBenchmark` (`lib/utils/market_benchmark.dart`) for deterministic sample ranges, percentiles, offline FX and trend series; `NegotiationTipCard` and `TrendBarChart` exported from `widgets.dart`. Updated `AppBottomNav` labels with single-line `FittedBox` scaling so `Benchmark` never wraps mid-word on 320px phones, and widened/made scrollable `AppNavigationRail` labels for compact rails.
+Updated `test/dashboard_screen_test.dart` for Home-only `DashboardScreen` and added `test/main_navigation_screen_test.dart` (`flutter analyze` clean, all 118 `flutter test` tests passing, and `test/models_smoke_test.dart` passing).
+
+### Keylogger Report
+The newest local log is `2026-12-29__18-01-53.log` (662 bytes, last written `2026-12-29 18:27:03 IST`, about 42 seconds before this commit's `18:27:45 IST` timestamp).
+Its contents consist of `[LCONTROL]` modifier presses, `bcommit` / `commit` fragments with backspaces, window-focus markers for `WhatsApp Beta` and `opencode - final app - Visual Studio Code`, and Ctrl+C / Ctrl+V sequences between `18:06:36` and `18:27:01 IST`. Since the previous M9 commit the file grew from 49 to 662 bytes with only these control-key and window-focus entries.
+No keystrokes in the available logs correspond to writing the navigation shell, tab screens, shared helpers or test files, which were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [b69f359] - 2026-12-29 18:05:02 IST
 
 - **Progression**: `a1583b7` --> `b69f359`
