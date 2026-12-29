@@ -1,0 +1,13 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - web/**
+
+linter:
+  rules:
+    # Keep pre-existing plain-Dart smoke script and model formatting untouched.
+    avoid_print: false
+    unnecessary_brace_in_string_interps: false
