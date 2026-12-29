@@ -168,8 +168,7 @@ abstract final class MarketBenchmark {
     if (range.median <= 0) return 50;
     double percentile;
     if (pay <= range.min) {
-      percentile =
-          range.min > 0 ? 10 * (pay / range.min) : 10;
+      percentile = range.min > 0 ? 10 * (pay / range.min) : 10;
     } else if (pay <= range.median) {
       final double span = math.max(1, range.median - range.min);
       percentile = 10 + 40 * ((pay - range.min) / span);
@@ -219,26 +218,46 @@ abstract final class MarketBenchmark {
     );
   }
 
+  /// Baseline annual median growth rate (decimal, e.g. `0.0803`) for [role]
+  /// in [location] before any segment-specific adjustment.
+  static double annualGrowthFor({
+    required JobRole role,
+    required Location location,
+  }) =>
+      (_roleAnnualGrowth[role.id] ?? 0.06) +
+      (location.costOfLivingIndex - 1.0) * 0.015;
+
   /// Deterministic salary trend series ending at the current segment median.
   ///
   /// [months] is typically 6, 12 or 36 (36 months renders 12 quarterly points).
+  /// [experience], [companySize], [annualRateOverride] and [phaseKey] default to
+  /// the original mid-career large-company trajectory so existing callers are
+  /// unaffected; M14 segment comparisons vary them per group.
   static List<SalaryTrendPoint> trendSeries({
     required JobRole role,
     required Location location,
     int months = 12,
+    ExperienceRange experience = sampleMidExperience,
+    CompanySize companySize = sampleLarge,
+    double? annualRateOverride,
+    String? phaseKey,
   }) {
     final SalaryRange currentRange = rangeFor(
       role: role,
       location: location,
-      experience: sampleMidExperience,
-      companySize: sampleLarge,
+      experience: experience,
+      companySize: companySize,
     );
     final double currentMedian = currentRange.median;
-    final double annualRate = (_roleAnnualGrowth[role.id] ?? 0.06) +
-        (location.costOfLivingIndex - 1.0) * 0.015;
-    final double phase = (_stableHash('${role.id}|${location.id}') % 360) *
-        math.pi /
-        180;
+    final double annualRate =
+        annualRateOverride != null && annualRateOverride.isFinite
+            ? annualRateOverride
+            : annualGrowthFor(role: role, location: location);
+    final double phase =
+        (_stableHash(phaseKey ?? '${role.id}|${location.id}') % 360) *
+            math.pi /
+            180;
+    final double growthBase = math.max(0.05, 1 + annualRate);
 
     final int count;
     final double stepYears;
@@ -269,13 +288,14 @@ abstract final class MarketBenchmark {
     for (int i = 0; i < count; i++) {
       final int stepsBack = count - 1 - i;
       final double factor =
-          math.pow(1 + annualRate, stepsBack * stepYears).toDouble();
+          math.pow(growthBase, stepsBack * stepYears).toDouble();
       final double wobble =
           stepsBack == 0 ? 1.0 : 1.0 + math.sin(phase + i * 1.3) * 0.007;
       points.add(
         SalaryTrendPoint(
           label: labels[i],
-          median: stepsBack == 0 ? currentMedian : currentMedian / factor * wobble,
+          median:
+              stepsBack == 0 ? currentMedian : currentMedian / factor * wobble,
         ),
       );
     }
@@ -291,8 +311,7 @@ abstract final class MarketBenchmark {
   /// Percentage change from the first to the last point of [points].
   static double changePercent(List<SalaryTrendPoint> points) {
     if (points.length < 2 || points.first.median <= 0) return 0;
-    return ((points.last.median - points.first.median) /
-            points.first.median) *
+    return ((points.last.median - points.first.median) / points.first.median) *
         100;
   }
 
