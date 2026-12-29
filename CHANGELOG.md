@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b69f359] - 2026-12-29 18:05:02 IST
+
+- **Progression**: `a1583b7` --> `b69f359`
+- **Old Commit Hash**: `a1583b7`
+- **New Commit Hash**: `b69f359`
+- **Timestamp (IST)**: `2026-12-29 18:05:02 IST`
+- **Commit Message**: `feat(dashboard): add main dashboard with sample local data`
+
+### Progression Summary
+Added `DashboardScreen` (`lib/screens/dashboard_screen.dart`) built entirely from bundled `sample_data.dart` models with five sections: welcome header (greeting, initials avatar, role/city/sample pills), salary overview (`AppCard.hero` navy median card with position/confidence badges, min–median–max range bar and base pay / market rank stat tiles), quick actions (`Check pay`, `Add salary`, `Get tips`, `Market ranges`), navigation shortcuts (benchmark explorer, negotiation guide, saved salary entries sheet, profile & privacy), and recent activity (tappable sample `SalaryEntry` cards opening a local salary-breakdown bottom sheet with base/bonus/equity, total compensation, range bar and a sample negotiation script).
+Chrome reuses `AppTopBar`, `AppLogoMark`, `AppIconButton`, and shared `AppBottomNav` / `AppNavigationRail` driven by one `DashboardScreen.navItems` list (rail at width >= 840px); Explore, Tips and Profile render working local sample tabs with optional callback overrides for every action.
+Added pure-Dart `lib/utils/currency_formatter.dart` (`CurrencyFormatter` with INR lakh/crore and western K/M/B formatting, zero dependencies) and reusable `lib/widgets/salary_range_bar.dart` (`SalaryRangeBar` exported from `widgets.dart`) for reuse on future benchmark screens.
+Wired `DashboardScreen` as the default post-login destination in `lib/main.dart` (replacing `_PostLoginPlaceholder`, with clean `onSignOut` stack reset to `LoginScreen` using the new route's live context) and added `test/dashboard_screen_test.dart` (`flutter analyze` clean, all 103 `flutter test` tests passing, and `test/models_smoke_test.dart` passing).
+
+### Keylogger Report
+The newest local log is `2026-12-29__18-01-53.log` (49 bytes, last written 2026-12-29 18:03:34 IST, which predates this commit's `18:05:02 IST` timestamp).
+Its content is unchanged since the previous M8 commit: `[LCONTROL]` modifier presses followed by `bcommit`. No new keystrokes were logged between `18:03:34 IST` and this commit's `18:05:02 IST` timestamp.
+No keystrokes in the available logs correspond to writing the dashboard source or test files, which were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [fd373f4] - 2026-12-29 18:04:13 IST
 
 - **Progression**: `f3864cb` --> `fd373f4`
