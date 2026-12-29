@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [48754d0] - 2026-12-29 19:43:11 IST
+
+- **Progression**: `43153dc` --> `48754d0`
+- **Old Commit Hash**: `43153dc`
+- **New Commit Hash**: `48754d0`
+- **Timestamp (IST)**: `2026-12-29 19:43:11 IST`
+- **Commit Message**: `feat(submission): add anonymous local salary submission form`
+
+### Progression Summary
+Implemented M15 (Create anonymous salary submission screen) offline-first in Flutter with `material_ui` by adding `AnonymousSalarySubmissionScreen` (`lib/screens/anonymous_salary_submission_screen.dart`, standalone `Scaffold` + `AppTopBar` or `embedded: true` body-only mode, never a sixth bottom-nav destination). The validated `Form` (`AutovalidateMode.onUserInteraction`, reset via fresh `GlobalKey<FormState>` generation) collects all five required areas — job role, city, experience range, company size and salary information (base salary, optional bonus, currency and yearly/monthly pay period) — and pairs it with an explicit anonymous-submission explanation card (`AppCard.accent`) stating that no name, email, phone, employer name or free-text note fields exist, that entries stay in local app memory for this session only (never uploaded, synced or emailed, cleared on app restart), and that local entries never overwrite bundled sample market medians. Styling reuses navy/teal/white tokens and canonical `AppCard`, `AppButton`, `AppDropdownField`, `AppTextField.currency` and `AppTopBar` components with `package:material_ui/material_ui.dart` imports only, zero new packages and zero network calls.
+Added pure-Dart `lib/utils/anonymous_submission.dart` (no Flutter imports): `AnonymousSubmissionValidators` delegating to `BenchmarkFormValidators` for job role, city, company size, experience and salary bounds plus optional bonus (blank = 0, otherwise numeric, `>= 0` and `< 1,000,000,000`), currency (`INR`/`USD`/`GBP`) and annual/monthly pay-period rules, cross-field `areFieldsValid` and annualization helpers; `AnonymousSalarySubmission` value object (`isLocalOnly` always true, `totalCompensation`, `annualBaseSalary`/`annualBonus`/`annualTotalCompensation`, `toSalaryEntry()` annual conversion, defensive `toJson`/`fromJson` with a strict 10-key non-PII payload, `copyWith` and value equality); and session-local in-memory `AnonymousSubmissionStore` (`addSubmission` with defensive validation and unique ID generation plus injectable `clock`, unmodifiable newest-first `entries` snapshot, `removeById`, `clear`, role/city filters).
+Screen interactions include two optional offline sample presets from `sampleSalaryEntries`, city-driven native currency auto-selection and fixed offline FX conversion of entered salary and bonus via `MarketBenchmark.convert` (skipped once the user manually overrides currency), a live total-compensation preview with annualized equivalent for monthly pay, navy hero confirmation card with local ID, session-local `Your local submissions` list with per-entry remove and `Clear all`, `Reset` that clears the form without deleting saved entries, optional `initial*` pre-fills, injectable shared `store` and `onSubmitted` callback. Added non-breaking entry point on `ProfileScreen` (`profile-anonymous-card` / `profile-anonymous-submit-button` and live `profile-anonymous-count`, optional `onOpenAnonymousSubmission` and `submissionStore` parameters) that pushes M15 sharing a Profile-owned session store and refreshes the count on return; `MainNavigationScreen` and its five `navItems` (Home, Benchmark, Compare, Trends at index 3, Profile) and M11/M12/M13/M14 screens are untouched.
+Added `test/anonymous_salary_submission_screen_test.dart` (26 tests covering pure validators, model JSON/annualization and store invariants, widget rendering and privacy-field absence, validation error matrices, valid submit/callback/local list updates, FX auto-conversion and manual currency override, monthly annualization, presets, remove/clear-all/reset, pre-fills, store isolation, embedded mode, Profile and shell push/pop integration and hook overrides, and zero-overflow sweeps in light and dark at `320x568`, `360x640`, `640x360`, `840x500`, `1280x800` across initial, error and populated states and scrolled positions for M15, Profile and shell Profile). Pre-commit verification: `flutter analyze` (No issues found), `flutter test` (230/230 passed), `dart run test/models_smoke_test.dart` (passed, 22 sample objects / 8 models).
+
+### Keylogger Report
+The newest local log is `2026-12-29__19-02-54.log` (1,262 bytes, last written `2026-12-29 19:42:13 IST`, 58 seconds before this entry's `19:43:11 IST` timestamp).
+Since the previous M14 changelog entry recorded 990 bytes at `19:26:55 IST`, the file grew by 272 bytes containing `[LCONTROL]v` modifier sequences, a `[LCONTROL]bvc[BACKSPACE][BACKSPACE]commit` fragment followed by `[LCONTROL]b` presses, and a `[Window: WhatsApp Beta - at 2026-12-29T19:42:12]` focus marker with six `[LCONTROL]` presses and a `c` fragment. The previous log `2026-12-29__18-01-53.log` remained unchanged at 1,539 bytes.
+No keystrokes in the available logs correspond to writing the M15 Dart source or test files, which were written directly by the coding agent; the only commit-related text present is the `commit` fragment typed around the user's `commit` request.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [4525050] - 2026-12-29 19:28:01 IST
 
 - **Progression**: `02e49e7` --> `4525050`
