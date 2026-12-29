@@ -4,6 +4,29 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [eb2cbb5] - 2026-12-29 15:26:49 IST
+
+- **Progression**: `c345e90` --> `eb2cbb5`
+- **Old Commit Hash**: `c345e90`
+- **New Commit Hash**: `eb2cbb5`
+- **Timestamp (IST)**: `2026-12-29 15:26:49 IST`
+- **Commit Message**: `feat(splash): add branded splash screen with fade transition`
+
+### Progression Summary
+Added `SplashScreen` (`lib/screens/splash_screen.dart`) with a navy gradient backdrop, concentric scope rings, logo entrance animation, tagline, animated teal progress bar and offline/privacy note.
+Added reusable `AppLogoMark` and `AppLogo` (`lib/widgets/app_logo.dart`) and exported them via `lib/widgets/widgets.dart` so future screens share the same branding.
+Added `AppPageRoutes.fade` (`lib/navigation/app_routes.dart`) for cross-fade route transitions.
+Wired splash as the `home` of `SalaryScopeApp` in `lib/main.dart` with optional `postSplashBuilder` and `splashDuration`, supporting both `nextScreenBuilder` route replacement and `onFinished` dynamic onboarding/login selection plus async `initialize` gating.
+Added `test/splash_screen_test.dart` and updated `test/app_smoke_test.dart` (`flutter analyze` and `flutter test` with 35 tests passed).
+
+### Keylogger Report
+The newest local log is `2026-12-29__15-04-12.log` (1089 bytes, last written 2026-12-29 15:26:34 IST), which predates this checkpoint's commit timestamp.
+Its appended entries capture chat prompt typing (the word `commit` in the opencode VS Code window) and Ctrl modifier/CapsLock keystrokes, not Dart source code.
+No keystrokes in the available logs correspond to writing the splash screen, logo or route Dart files, which were written directly by the coding agent.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [9c40b63] - 2026-12-29 15:21:05 IST
 
 - **Progression**: `cee2dba` --> `9c40b63`
