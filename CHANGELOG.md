@@ -4,6 +4,31 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c31ed2f] - 2026-12-29 19:09:09 IST
+
+- **Progression**: `6fa220b` --> `c31ed2f`
+- **Old Commit Hash**: `6fa220b`
+- **New Commit Hash**: `c31ed2f`
+- **Timestamp (IST)**: `2026-12-29 19:09:09 IST`
+- **Commit Message**: `feat(charts): add min average max salary distribution charts`
+
+### Progression Summary
+Implemented M13 (Create salary distribution chart) offline-first in Flutter with `material_ui`, using native Flutter chart components (`CustomPainter`/`CustomPaint`, widget bars, `FittedBox`, `Tooltip` and `Semantics`) with zero new dependencies and no network calls, reusing the navy/teal/white theme tokens and canonical `AppCard`, `AppButton`, `AppDropdownField` and `AppTopBar` components.
+Added pure-Dart `lib/utils/salary_distribution.dart`: `SalaryDistributionMetric` (`Minimum`, `Average`, `Maximum` labels plus `Min`/`Avg`/`Max` short labels), `SalaryDistributionDimension` (`experience`, `companySize`, `role`, `city`), `SalaryDistributionPoint` (clamped invariants `0 <= min <= average <= max`, full/compact summaries, FX metadata), `SalaryDistributionDataset` (overall minimum, mean average, maximum and rounded `axisMax`), `SalaryDistributionScale` (`niceAxisMax` 1/1.2/1.5/2/... ceiling and clamped `fraction`/`barFraction`) and `SalaryDistributionData` builders over bundled `sample_data.dart` and `MarketBenchmark.rangeFor`. Average explicitly uses `SalaryRange.average` (`(min + max) / 2`, e.g. `₹17,00,000` for `sampleInrRange`) rather than `median` (`₹16,50,000`), and multi-city comparisons convert every group's min, average and max into the selected location's currency via fixed offline FX rates (`MarketBenchmark.convert`).
+Built two reusable chart widgets exported from `lib/widgets/widgets.dart`:
+- `SalaryDistributionBarChart` (`lib/widgets/salary_distribution_bar_chart.dart`): grouped min/avg/max columns on a shared rounded scale with `SalaryDistributionGridPainter` gridlines, compact currency y-axis ticks, `FittedBox` x-axis labels, tappable series legend chips (last active series protected, `Show all` restore), tappable/tooltip-enabled groups with full spoken `Semantics` summaries, an exact min/avg/max detail strip, light/dark/`onDark` theming and an empty state.
+- `SalaryRangeDistributionChart` (`lib/widgets/salary_range_distribution_chart.dart`): horizontal min–max floating bands with average dot markers and an optional dashed reference-salary guide (`SalaryRangeBandPainter`), legend, scale header, per-row `Minimum`/`Average`/`Maximum` labelled values, native-currency conversion badges (e.g. `GBP → INR`), tooltips, optional row selection callback, light/dark theming and an empty state.
+Added `SalaryDistributionScreen` (`lib/screens/salary_distribution_screen.dart`, standalone `AppTopBar` scaffold or `embedded: true`) with role/city/experience/company-size filters and `Reset`, a navy hero card with explicit `Minimum`/`Average`/`Maximum` full currency figures, dimension selector, overall dataset min/average/max strip with offline FX note, both reusable charts together, and a CTA pushing M12 `SalaryComparisonScreen` pre-filled with the segment's average salary (or an `onOpenSalaryComparison` override). Wired entry points without touching M10's five-tab `MainNavigationScreen` shell: an inline min/avg/max distribution card on `TrendsScreen` (`trends-salary-distribution-card` / `trends-salary-distribution-chart` / `trends-salary-distribution-button` plus `onOpenSalaryDistribution` hook, inheriting Trends role and city) and a `Salary distribution chart` button on `BenchmarkScreen` (`benchmark-salary-distribution-button` plus `onOpenSalaryDistribution` hook, pre-filled with current segment and entered pay as reference line). All M10, M11 and M12 keys, single `TrendBarChart` instance and Offer A vs Offer B behavior are preserved.
+Added `test/salary_distribution_screen_test.dart` (27 tests covering pure math/invariants/FX, both chart widgets, legend toggling and selection, filters/dimension/reset sync, push/pop integration and hooks, 5-tab shell preservation, and zero-overflow sweeps in light and dark at `320x568`, `360x640`, `640x360`, `840x500`, `1280x800` including long labels and single/zero-spread groups). Pre-commit verification: `flutter analyze` (No issues found), `flutter test` (176/176 passed), `dart run test/models_smoke_test.dart` (passed, 22 sample objects / 8 models).
+
+### Keylogger Report
+The newest local log is `2026-12-29__19-02-54.log` (201 bytes, last written `2026-12-29 19:08:19 IST`, 50 seconds before this commit's `19:09:09 IST` timestamp).
+Its content is a burst of `[LCONTROL]` modifiers with `b` key fragments (`[LCONTROL]b` followed by thirteen `[LCONTROL]` and `b`, then `commit`), ending with five `[LCONTROL]` presses and `b`. The previous log `2026-12-29__18-01-53.log` grew from 1,445 bytes (recorded in the prior changelog entry) to 1,539 bytes (+94 bytes, last written `2026-12-29 18:54:03 IST`) with one added focus marker `[Window: opencode - final app - Visual Studio Code - at 2026-12-29T18:54:02] [LCONTROL]v` (a paste into the editor terminal).
+No keystrokes in the available logs correspond to writing the M13 Dart source or test files, which were written directly by the coding agent; the only commit-related text present is the literal `commit` fragment matching the user's commit request.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [f726962] - 2026-12-29 18:51:19 IST
 
 - **Progression**: `adebdf6` --> `f726962`
