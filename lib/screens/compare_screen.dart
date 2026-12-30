@@ -231,10 +231,13 @@ class _CompareScreenState extends State<CompareScreen> {
             label: 'Base salary (${draft.currency})',
             currencySymbol: CurrencyFormatter.symbolFor(draft.currency),
             errorText: draft.baseError,
+            textInputAction: TextInputAction.next,
             onChanged: (String raw) =>
                 _onFieldChanged(draft, _OfferPart.base, raw),
-            onSubmitted: (String raw) =>
-                _onFieldChanged(draft, _OfferPart.base, raw),
+            onSubmitted: (String raw) {
+              _onFieldChanged(draft, _OfferPart.base, raw);
+              FocusScope.of(context).nextFocus();
+            },
           ),
           AppSpacing.vGapSm,
           AppTextField.currency(
@@ -243,10 +246,13 @@ class _CompareScreenState extends State<CompareScreen> {
             label: 'Bonus (${draft.currency})',
             currencySymbol: CurrencyFormatter.symbolFor(draft.currency),
             errorText: draft.bonusError,
+            textInputAction: TextInputAction.next,
             onChanged: (String raw) =>
                 _onFieldChanged(draft, _OfferPart.bonus, raw),
-            onSubmitted: (String raw) =>
-                _onFieldChanged(draft, _OfferPart.bonus, raw),
+            onSubmitted: (String raw) {
+              _onFieldChanged(draft, _OfferPart.bonus, raw);
+              FocusScope.of(context).nextFocus();
+            },
           ),
           AppSpacing.vGapSm,
           AppTextField.currency(

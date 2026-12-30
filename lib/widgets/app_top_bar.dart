@@ -67,6 +67,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       title: titleWidget,
+      toolbarHeight: subtitle != null ? kToolbarHeight + 18.0 : kToolbarHeight,
       centerTitle: centerTitle,
       automaticallyImplyLeading: automaticallyImplyLeading,
       leading: leading,

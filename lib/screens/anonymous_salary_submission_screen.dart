@@ -78,6 +78,8 @@ class _AnonymousSalarySubmissionScreenState
   GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _salaryController = TextEditingController();
   final TextEditingController _bonusController = TextEditingController();
+  final FocusNode _salaryFocusNode = FocusNode();
+  final FocusNode _bonusFocusNode = FocusNode();
 
   late final AnonymousSubmissionStore _store =
       widget.store ?? AnonymousSubmissionStore();
@@ -139,6 +141,8 @@ class _AnonymousSalarySubmissionScreenState
   void dispose() {
     _salaryController.dispose();
     _bonusController.dispose();
+    _salaryFocusNode.dispose();
+    _bonusFocusNode.dispose();
     super.dispose();
   }
 
@@ -397,11 +401,17 @@ class _AnonymousSalarySubmissionScreenState
     if (widget.embedded) {
       return SafeArea(top: false, child: _buildBody(context));
     }
+    final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bool compactKeyboard =
+        keyboardInset > 0 && MediaQuery.sizeOf(context).height < 450;
+
     return Scaffold(
-      appBar: const AppTopBar(
-        title: 'Anonymous submission',
-        subtitle: 'Local demo entries only',
-      ),
+      appBar: compactKeyboard
+          ? null
+          : const AppTopBar(
+              title: 'Anonymous submission',
+              subtitle: 'Local demo entries only',
+            ),
       body: SafeArea(top: false, child: _buildBody(context)),
     );
   }
@@ -791,7 +801,10 @@ class _AnonymousSalarySubmissionScreenState
                         _currencyCode,
                       ),
                       validator: AnonymousSubmissionValidators.salary,
+                      focusNode: _salaryFocusNode,
+                      textInputAction: TextInputAction.next,
                       onChanged: (_) => setState(() {}),
+                      onSubmitted: (_) => _bonusFocusNode.requestFocus(),
                     ),
                     AppSpacing.vGapSm,
                     AppTextField.currency(
@@ -806,6 +819,7 @@ class _AnonymousSalarySubmissionScreenState
                         _currencyCode,
                       ),
                       validator: AnonymousSubmissionValidators.bonus,
+                      focusNode: _bonusFocusNode,
                       onChanged: (_) => setState(() {}),
                     ),
                     AppSpacing.vGapSm,

@@ -290,11 +290,17 @@ class _SalaryComparisonScreenState extends State<SalaryComparisonScreen> {
     if (widget.embedded) {
       return SafeArea(top: false, child: _buildBody(context));
     }
+    final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bool compactKeyboard =
+        keyboardInset > 0 && MediaQuery.sizeOf(context).height < 450;
+
     return Scaffold(
-      appBar: const AppTopBar(
-        title: 'Salary comparison',
-        subtitle: 'Your salary vs market ranges',
-      ),
+      appBar: compactKeyboard
+          ? null
+          : const AppTopBar(
+              title: 'Salary comparison',
+              subtitle: 'Your salary vs market ranges',
+            ),
       body: SafeArea(top: false, child: _buildBody(context)),
     );
   }

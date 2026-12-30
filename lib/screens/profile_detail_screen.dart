@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/models.dart';
 import '../theme/theme.dart';
+import '../utils/auth_validators.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
@@ -93,6 +94,7 @@ class ProfileDetailScreen extends StatefulWidget {
 }
 
 class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController = TextEditingController(
     text: widget.initialDisplayName,
   );
@@ -209,6 +211,11 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   }
 
   void _handleSave() {
+    final FormState? form = _formKey.currentState;
+    if (form == null || !form.validate()) {
+      _showSnackBar('Fix the highlighted fields before saving.');
+      return;
+    }
     widget.onSave?.call(
       ProfileSessionSnapshot(
         displayName: _displayName,
@@ -252,11 +259,17 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     );
     if (widget.embedded) return body;
 
+    final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bool compactKeyboard =
+        keyboardInset > 0 && MediaQuery.sizeOf(context).height < 450;
+
     return Scaffold(
-      appBar: const AppTopBar(
-        title: 'Profile details',
-        subtitle: 'Editable demo fields and summary',
-      ),
+      appBar: compactKeyboard
+          ? null
+          : const AppTopBar(
+              title: 'Profile details',
+              subtitle: 'Editable demo fields and summary',
+            ),
       body: body,
     );
   }
@@ -270,6 +283,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
     return SingleChildScrollView(
       controller: widget.scrollController,
       key: const Key('profile-detail-scroll'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: AppSpacing.screenPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -328,28 +342,39 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
             style: AppTypography.bodySmall.copyWith(color: bodyColor),
           ),
           AppSpacing.vGapSm,
-          AppTextField(
-            key: const Key('profile-detail-name-field'),
-            controller: _nameController,
-            label: 'Display name',
-            textCapitalization: TextCapitalization.words,
-            onChanged: (_) => setState(() {}),
-          ),
-          AppSpacing.vGapSm,
-          AppTextField(
-            key: const Key('profile-detail-email-field'),
-            controller: _emailController,
-            label: 'Demo email',
-            keyboardType: TextInputType.emailAddress,
-            onChanged: (_) => setState(() {}),
-          ),
-          AppSpacing.vGapSm,
-          AppTextField(
-            key: const Key('profile-detail-headline-field'),
-            controller: _headlineController,
-            label: 'Profile headline',
-            maxLines: 2,
-            onChanged: (_) => setState(() {}),
+          Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppTextField(
+                  key: const Key('profile-detail-name-field'),
+                  controller: _nameController,
+                  label: 'Display name',
+                  textCapitalization: TextCapitalization.words,
+                  validator: AuthValidators.fullName,
+                  onChanged: (_) => setState(() {}),
+                ),
+                AppSpacing.vGapSm,
+                AppTextField(
+                  key: const Key('profile-detail-email-field'),
+                  controller: _emailController,
+                  label: 'Demo email',
+                  keyboardType: TextInputType.emailAddress,
+                  validator: AuthValidators.email,
+                  onChanged: (_) => setState(() {}),
+                ),
+                AppSpacing.vGapSm,
+                AppTextField(
+                  key: const Key('profile-detail-headline-field'),
+                  controller: _headlineController,
+                  label: 'Profile headline',
+                  maxLines: 2,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
+            ),
           ),
         ],
       ),

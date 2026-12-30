@@ -57,9 +57,13 @@ class TrendBarChart extends StatelessWidget {
             ),
           ),
           AppSpacing.hGapXxs,
-          Text(
-            label,
-            style: AppTypography.labelSmall.copyWith(color: bodyColor),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelSmall.copyWith(color: bodyColor),
+            ),
           ),
         ],
       );
@@ -139,9 +143,8 @@ class TrendBarChart extends StatelessWidget {
                       softWrap: false,
                       style: AppTypography.labelSmall.copyWith(
                         color: i == count - 1 ? titleColor : bodyColor,
-                        fontWeight: i == count - 1
-                            ? FontWeight.w700
-                            : FontWeight.w500,
+                        fontWeight:
+                            i == count - 1 ? FontWeight.w700 : FontWeight.w500,
                       ),
                     ),
                   ),

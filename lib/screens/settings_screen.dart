@@ -216,6 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return SingleChildScrollView(
       controller: widget.scrollController,
       key: const Key('settings-scroll'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: AppSpacing.screenPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

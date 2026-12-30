@@ -380,14 +380,18 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Job roles',
-                  style: AppTypography.titleMedium.copyWith(
-                    color: titleColor,
-                  ),
+              Text(
+                'Job roles',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(
+                  color: titleColor,
                 ),
               ),
               AppButton.text(
@@ -491,14 +495,18 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Salary benchmarks',
-                  style: AppTypography.titleMedium.copyWith(
-                    color: titleColor,
-                  ),
+              Text(
+                'Salary benchmarks',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(
+                  color: titleColor,
                 ),
               ),
               AppButton.text(
@@ -912,16 +920,18 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Row(
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xxs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            alignment: WrapAlignment.spaceBetween,
                             children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  'Your details',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.titleMedium.copyWith(
-                                    color: titleColor,
-                                  ),
+                              Text(
+                                'Your details',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.titleMedium.copyWith(
+                                  color: titleColor,
                                 ),
                               ),
                               AppButton.text(

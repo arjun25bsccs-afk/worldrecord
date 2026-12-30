@@ -260,6 +260,10 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
         final bool useRail =
             constraints.maxWidth >= MainNavigationScreen.railBreakpoint;
         final AppTopBar topBar = _buildTopBar();
+        // Read keyboard inset above Scaffold (which strips it from body MediaQuery).
+        final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+        final bool compactKeyboard =
+            keyboardInset > 0 && constraints.maxHeight < 450;
 
         if (useRail) {
           return Scaffold(
@@ -283,10 +287,11 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        PreferredSize(
-                          preferredSize: topBar.preferredSize,
-                          child: topBar,
-                        ),
+                        if (!compactKeyboard)
+                          PreferredSize(
+                            preferredSize: topBar.preferredSize,
+                            child: topBar,
+                          ),
                         Expanded(child: _buildBody()),
                       ],
                     ),
@@ -298,13 +303,15 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
         }
 
         return Scaffold(
-          appBar: topBar,
+          appBar: compactKeyboard ? null : topBar,
           body: _buildBody(),
-          bottomNavigationBar: AppBottomNav(
-            items: MainNavigationScreen.navItems,
-            selectedIndex: _selectedIndex,
-            onSelected: _handleDestinationSelected,
-          ),
+          bottomNavigationBar: compactKeyboard
+              ? null
+              : AppBottomNav(
+                  items: MainNavigationScreen.navItems,
+                  selectedIndex: _selectedIndex,
+                  onSelected: _handleDestinationSelected,
+                ),
         );
       },
     );

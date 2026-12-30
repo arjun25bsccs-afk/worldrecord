@@ -287,15 +287,17 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             if (widget.onCreateAccount != null) ...<Widget>[
               AppSpacing.vGapSm,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.xxs,
+                runSpacing: AppSpacing.xxs,
                 children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      'New to Salary Scope?',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: bodyColor,
-                      ),
+                  Text(
+                    'New to Salary Scope?',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: bodyColor,
                     ),
                   ),
                   AppButton.text(

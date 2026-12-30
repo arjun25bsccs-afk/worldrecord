@@ -122,7 +122,7 @@ class AppButton extends StatelessWidget {
     if (isCompact) {
       style = style.merge(
         const ButtonStyle(
-          minimumSize: WidgetStatePropertyAll<Size>(Size(40, 40)),
+          minimumSize: WidgetStatePropertyAll<Size>(Size(48, 44)),
           padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
             AppSpacing.buttonCompactPadding,
           ),
@@ -231,11 +231,13 @@ class AppButton extends StatelessWidget {
         children: <Widget>[
           AppLoadingIndicator.small(color: fg),
           AppSpacing.hGapXs,
-          Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.labelLarge.copyWith(color: fg),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelLarge.copyWith(color: fg),
+            ),
           ),
         ],
       ),
@@ -244,7 +246,19 @@ class AppButton extends StatelessWidget {
 
   Widget _buildLabelContent(BuildContext context) {
     if (icon == null && trailingIcon == null) {
-      return Text(label);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      );
     }
 
     return Row(
@@ -255,11 +269,13 @@ class AppButton extends StatelessWidget {
           Icon(icon, size: 20),
           const SizedBox(width: AppSpacing.xs),
         ],
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.labelLarge,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelLarge,
+          ),
         ),
         if (trailingIcon != null) ...<Widget>[
           const SizedBox(width: AppSpacing.xs),

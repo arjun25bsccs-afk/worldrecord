@@ -83,6 +83,9 @@ class AuthScreenLayout extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final bool isWide = constraints.maxWidth >= wideBreakpoint;
+        final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+        final bool collapseForKeyboard =
+            keyboardInset > 0 && constraints.maxHeight < 450;
 
         if (isWide) {
           return Scaffold(
@@ -114,17 +117,19 @@ class AuthScreenLayout extends StatelessWidget {
         }
 
         return Scaffold(
-          appBar: AppTopBar(
-            title: appBarTitle,
-            automaticallyImplyLeading: false,
-            leading: canGoBack
-                ? AppIconButton(
-                    icon: Icons.arrow_back_rounded,
-                    tooltip: 'Back',
-                    onPressed: onBack,
-                  )
-                : null,
-          ),
+          appBar: collapseForKeyboard
+              ? null
+              : AppTopBar(
+                  title: appBarTitle,
+                  automaticallyImplyLeading: false,
+                  leading: canGoBack
+                      ? AppIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          tooltip: 'Back',
+                          onPressed: onBack,
+                        )
+                      : null,
+                ),
           body: _FormPane(
             isWide: false,
             canGoBack: canGoBack,
@@ -161,6 +166,7 @@ class _FormPane extends StatelessWidget {
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           return SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.symmetric(
               horizontal: isWide ? AppSpacing.xl : AppSpacing.md,
               vertical: verticalPadding,

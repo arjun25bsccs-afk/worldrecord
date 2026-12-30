@@ -185,6 +185,8 @@ class AppLogo extends StatelessWidget {
         if (showName) AppSpacing.vGapXs,
         Text(
           tagline!,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           textAlign: _vertical ? TextAlign.center : TextAlign.start,
           style: taglineStyle ??
               AppTypography.bodyMedium.copyWith(color: taglineColor),

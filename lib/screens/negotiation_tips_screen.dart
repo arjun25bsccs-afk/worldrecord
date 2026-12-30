@@ -353,11 +353,17 @@ class _NegotiationTipsScreenState extends State<NegotiationTipsScreen> {
     if (widget.embedded) {
       return SafeArea(top: false, child: _buildBody(context));
     }
+    final double keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bool compactKeyboard =
+        keyboardInset > 0 && MediaQuery.sizeOf(context).height < 450;
+
     return Scaffold(
-      appBar: const AppTopBar(
-        title: 'Negotiation guide',
-        subtitle: 'Sample tips, pay bands & preparation',
-      ),
+      appBar: compactKeyboard
+          ? null
+          : const AppTopBar(
+              title: 'Negotiation guide',
+              subtitle: 'Sample tips, pay bands & preparation',
+            ),
       body: SafeArea(top: false, child: _buildBody(context)),
     );
   }

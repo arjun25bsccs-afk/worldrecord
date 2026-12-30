@@ -290,15 +290,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
             AppSpacing.vGapLg,
             _DemoRegistrationNotice(isDark: isDark),
             AppSpacing.vGapMd,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xxs,
+              runSpacing: AppSpacing.xxs,
               children: <Widget>[
-                Flexible(
-                  child: Text(
-                    'Already have an account?',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: bodyColor,
-                    ),
+                Text(
+                  'Already have an account?',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: bodyColor,
                   ),
                 ),
                 AppButton.text(

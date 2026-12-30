@@ -408,13 +408,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final Color bodyColor =
             isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
 
+        final double kb = MediaQuery.viewInsetsOf(sheetContext).bottom;
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
               0,
               AppSpacing.lg,
-              AppSpacing.xl,
+              AppSpacing.xl + kb,
             ),
             child: Column(
               key: const Key('dashboard-detail-sheet'),
@@ -527,13 +529,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final Color bodyColor =
             isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
 
+        final double kb = MediaQuery.viewInsetsOf(sheetContext).bottom;
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
               0,
               AppSpacing.lg,
-              AppSpacing.xl,
+              AppSpacing.xl + kb,
             ),
             child: Column(
               key: const Key('dashboard-saved-sheet'),
@@ -580,13 +584,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (BuildContext sheetContext) {
         final bool isDark =
             Theme.of(sheetContext).brightness == Brightness.dark;
+        final double kb = MediaQuery.viewInsetsOf(sheetContext).bottom;
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
               0,
               AppSpacing.lg,
-              AppSpacing.xl,
+              AppSpacing.xl + kb,
             ),
             child: Column(
               key: const Key('dashboard-tips-sheet'),
@@ -659,11 +665,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return SingleChildScrollView(
       key: const Key('dashboard-home-scroll'),
       controller: widget.scrollController,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final double contentWidth = constraints.maxWidth;
-          final int quickColumns = contentWidth >= 1040 ? 4 : 2;
+          final int quickColumns =
+              contentWidth >= 1040 ? 4 : (contentWidth >= 320 ? 2 : 1);
           final double quickTileWidth =
               (contentWidth - (quickColumns - 1) * AppSpacing.md) /
                   quickColumns;
@@ -844,16 +852,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     '${_filteredEntries.length} sample records · Stored on this device',
               ),
               AppSpacing.vGapSm,
-              for (int i = 0; i < _filteredEntries.length; i++) ...<Widget>[
-                if (i > 0) AppSpacing.vGapSm,
-                _ActivityCard(
-                  key: Key('dashboard-activity-item-${_filteredEntries[i].id}'),
-                  entry: _filteredEntries[i],
-                  dateLabel: _shortDate(_filteredEntries[i].recordedAt),
-                  isDark: isDark,
-                  onTap: () => _handleActivityTap(_filteredEntries[i]),
-                ),
-              ],
+              if (_filteredEntries.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Text(
+                    'No entries match the current filters.',
+                    key: const Key('dashboard-activity-empty'),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodyMedium.copyWith(color: bodyColor),
+                  ),
+                )
+              else
+                for (int i = 0; i < _filteredEntries.length; i++) ...<Widget>[
+                  if (i > 0) AppSpacing.vGapSm,
+                  _ActivityCard(
+                    key: Key(
+                        'dashboard-activity-item-${_filteredEntries[i].id}'),
+                    entry: _filteredEntries[i],
+                    dateLabel: _shortDate(_filteredEntries[i].recordedAt),
+                    isDark: isDark,
+                    onTap: () => _handleActivityTap(_filteredEntries[i]),
+                  ),
+                ],
               AppSpacing.vGapMd,
             ],
           );
@@ -1467,24 +1489,28 @@ class _ActivityCard extends StatelessWidget {
             ),
           ),
           AppSpacing.hGapXs,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                CurrencyFormatter.compact(
-                  entry.totalCompensation,
-                  entry.currency,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  CurrencyFormatter.compact(
+                    entry.totalCompensation,
+                    entry.currency,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.amountSmall.copyWith(color: titleColor),
                 ),
-                maxLines: 1,
-                style: AppTypography.amountSmall.copyWith(color: titleColor),
-              ),
-              Text(
-                dateLabel,
-                maxLines: 1,
-                style: AppTypography.bodySmall.copyWith(color: bodyColor),
-              ),
-            ],
+                Text(
+                  dateLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(color: bodyColor),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1515,6 +1541,8 @@ class _AmountRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: (isEmphasized
                       ? AppTypography.titleSmall
                       : AppTypography.bodyMedium)
@@ -1522,12 +1550,20 @@ class _AmountRow extends StatelessWidget {
             ),
           ),
           AppSpacing.hGapSm,
-          Text(
-            value,
-            style: (isEmphasized
-                    ? AppTypography.amountSmall
-                    : AppTypography.titleSmall)
-                .copyWith(color: color),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                maxLines: 1,
+                softWrap: false,
+                style: (isEmphasized
+                        ? AppTypography.amountSmall
+                        : AppTypography.titleSmall)
+                    .copyWith(color: color),
+              ),
+            ),
           ),
         ],
       ),

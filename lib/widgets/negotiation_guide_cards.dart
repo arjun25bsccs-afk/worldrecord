@@ -94,11 +94,15 @@ class NegotiationGuideTipCard extends StatelessWidget {
                       color: accentColor,
                     ),
                     const SizedBox(width: AppSpacing.xxs),
-                    Text(
-                      NegotiationPlaybook.categoryLabel(tip.category),
-                      style: AppTypography.labelSmall.copyWith(
-                        color: accentColor,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        NegotiationPlaybook.categoryLabel(tip.category),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: accentColor,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -162,11 +166,15 @@ class NegotiationGuideTipCard extends StatelessWidget {
                     Icon(Icons.format_quote_rounded,
                         size: 16, color: accentColor),
                     const SizedBox(width: AppSpacing.xxs),
-                    Text(
-                      'Sample script',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: accentColor,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        'Sample script',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: accentColor,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

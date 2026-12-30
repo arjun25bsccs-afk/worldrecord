@@ -206,133 +206,159 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
             SafeArea(
-              child: Padding(
-                padding: AppSpacing.screenPadding,
-                child: Column(
-                  children: <Widget>[
-                    Expanded(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              FadeTransition(
-                                opacity: markOpacity,
-                                child: ScaleTransition(
-                                  scale: markScale,
-                                  child: const AppLogoMark(size: 112),
-                                ),
-                              ),
-                              AppSpacing.vGapXxl,
-                              FadeTransition(
-                                opacity: textOpacity,
-                                child: SlideTransition(
-                                  position: textSlide,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      Text(
-                                        'Salary Scope',
-                                        textAlign: TextAlign.center,
-                                        style: AppTypography.displayMedium
-                                            .copyWith(
-                                          color: AppColors.white,
-                                          fontSize: 32,
-                                          letterSpacing: -0.6,
-                                        ),
-                                      ),
-                                      if (widget.tagline != null) ...<Widget>[
-                                        AppSpacing.vGapSm,
-                                        Text(
-                                          widget.tagline!,
-                                          textAlign: TextAlign.center,
-                                          style:
-                                              AppTypography.bodyMedium.copyWith(
-                                            color:
-                                                AppColors.textSecondaryOnDark,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ],
-                                      const SizedBox(height: AppSpacing.lg),
-                                      // Short teal brand accent bar.
-                                      Container(
-                                        width: 44,
-                                        height: 4,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.tealLight,
-                                          borderRadius: AppRadii.radiusPill,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final bool compactHeight = constraints.maxHeight < 420;
+                  final double minContentHeight = (constraints.maxHeight -
+                          AppSpacing.screenPadding.vertical)
+                      .clamp(0.0, double.infinity);
+                  return SingleChildScrollView(
+                    padding: AppSpacing.screenPadding,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: minContentHeight,
                       ),
-                    ),
-                    FadeTransition(
-                      opacity: bottomOpacity,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          Semantics(
-                            label: 'Loading Salary Scope',
-                            liveRegion: true,
-                            child: ClipRRect(
-                              borderRadius: AppRadii.radiusPill,
-                              child: SizedBox(
-                                width: 160,
-                                height: 4,
-                                child: ColoredBox(
-                                  color:
-                                      AppColors.white.withValues(alpha: 0.14),
-                                  child: AnimatedBuilder(
-                                    animation: _progressController,
-                                    builder:
-                                        (BuildContext context, Widget? child) {
-                                      return Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: FractionallySizedBox(
-                                          widthFactor:
-                                              _progressController.value.clamp(
-                                            0.0,
-                                            1.0,
-                                          ),
-                                          child: child,
-                                        ),
-                                      );
-                                    },
-                                    child: const ColoredBox(
-                                      color: AppColors.tealLight,
+                          Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg,
+                                vertical: compactHeight
+                                    ? AppSpacing.xs
+                                    : AppSpacing.sm,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  FadeTransition(
+                                    opacity: markOpacity,
+                                    child: ScaleTransition(
+                                      scale: markScale,
+                                      child: AppLogoMark(
+                                        size: compactHeight ? 72 : 112,
+                                      ),
                                     ),
                                   ),
-                                ),
+                                  SizedBox(
+                                    height: compactHeight
+                                        ? AppSpacing.lg
+                                        : AppSpacing.xxl,
+                                  ),
+                                  FadeTransition(
+                                    opacity: textOpacity,
+                                    child: SlideTransition(
+                                      position: textSlide,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Text(
+                                            'Salary Scope',
+                                            textAlign: TextAlign.center,
+                                            style: AppTypography.displayMedium
+                                                .copyWith(
+                                              color: AppColors.white,
+                                              fontSize: 32,
+                                              letterSpacing: -0.6,
+                                            ),
+                                          ),
+                                          if (widget.tagline !=
+                                              null) ...<Widget>[
+                                            AppSpacing.vGapSm,
+                                            Text(
+                                              widget.tagline!,
+                                              textAlign: TextAlign.center,
+                                              style: AppTypography.bodyMedium
+                                                  .copyWith(
+                                                color: AppColors
+                                                    .textSecondaryOnDark,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                          const SizedBox(height: AppSpacing.lg),
+                                          // Short teal brand accent bar.
+                                          Container(
+                                            width: 44,
+                                            height: 4,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.tealLight,
+                                              borderRadius: AppRadii.radiusPill,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                          if (widget.footerText != null) ...<Widget>[
-                            AppSpacing.vGapLg,
-                            Text(
-                              widget.footerText!,
-                              textAlign: TextAlign.center,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textSecondaryOnDark
-                                    .withValues(alpha: 0.85),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: AppSpacing.lg,
+                              bottom: AppSpacing.xl,
+                            ),
+                            child: FadeTransition(
+                              opacity: bottomOpacity,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Semantics(
+                                    label: 'Loading Salary Scope',
+                                    liveRegion: true,
+                                    child: ClipRRect(
+                                      borderRadius: AppRadii.radiusPill,
+                                      child: SizedBox(
+                                        width: 160,
+                                        height: 4,
+                                        child: ColoredBox(
+                                          color: AppColors.white
+                                              .withValues(alpha: 0.14),
+                                          child: AnimatedBuilder(
+                                            animation: _progressController,
+                                            builder: (BuildContext context,
+                                                Widget? child) {
+                                              return Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: FractionallySizedBox(
+                                                  widthFactor:
+                                                      _progressController.value
+                                                          .clamp(0.0, 1.0),
+                                                  child: child,
+                                                ),
+                                              );
+                                            },
+                                            child: const ColoredBox(
+                                              color: AppColors.tealLight,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (widget.footerText != null) ...<Widget>[
+                                    AppSpacing.vGapLg,
+                                    Text(
+                                      widget.footerText!,
+                                      textAlign: TextAlign.center,
+                                      style: AppTypography.bodySmall.copyWith(
+                                        color: AppColors.textSecondaryOnDark
+                                            .withValues(alpha: 0.85),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
-                    AppSpacing.vGapXl,
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],

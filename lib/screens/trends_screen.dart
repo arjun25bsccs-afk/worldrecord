@@ -138,6 +138,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
       child: SingleChildScrollView(
         controller: widget.scrollController,
         key: const Key('trends-scroll'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

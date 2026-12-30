@@ -45,20 +45,20 @@ class _OverviewIllustration extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
               children: <Widget>[
-                Expanded(
-                  child: Text(
-                    'Median pay snapshot',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.labelMedium.copyWith(
-                      color: AppColors.textSecondaryOnDark,
-                    ),
+                Text(
+                  'Median pay snapshot',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelMedium.copyWith(
+                    color: AppColors.textSecondaryOnDark,
                   ),
                 ),
-                AppSpacing.hGapSm,
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
@@ -92,8 +92,9 @@ class _OverviewIllustration extends StatelessWidget {
               child: CustomPaint(painter: _RangeTrackPainter()),
             ),
             AppSpacing.vGapXs,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runSpacing: AppSpacing.xxs,
               children: <Widget>[
                 Text(
                   'P25',
@@ -199,8 +200,9 @@ class _BenchmarkIllustration extends StatelessWidget {
               child: CustomPaint(painter: _PercentileCurvePainter()),
             ),
             AppSpacing.vGapXs,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runSpacing: AppSpacing.xxs,
               children: <Widget>[
                 Text(
                   'P25',

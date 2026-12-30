@@ -125,6 +125,7 @@ class BenchmarkDetailScreen extends StatelessWidget {
     return SingleChildScrollView(
       controller: scrollController,
       key: const Key('benchmark-detail-scroll'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: AppSpacing.screenPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

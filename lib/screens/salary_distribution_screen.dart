@@ -589,19 +589,22 @@ class _SalaryDistributionScreenState extends State<SalaryDistributionScreen> {
         ),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style: AppTypography.labelMedium.copyWith(
-              color: highlight
-                  ? AppColors.tealLight
-                  : AppColors.textSecondaryOnDark,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelMedium.copyWith(
+                color: highlight
+                    ? AppColors.tealLight
+                    : AppColors.textSecondaryOnDark,
+              ),
             ),
           ),
           AppSpacing.hGapSm,
-          Expanded(
+          Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,

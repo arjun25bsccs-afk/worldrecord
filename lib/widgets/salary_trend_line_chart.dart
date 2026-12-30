@@ -568,26 +568,34 @@ class _SalaryTrendLineChartState extends State<SalaryTrendLineChart> {
                         ),
                       ),
                       AppSpacing.hGapXxs,
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 96),
-                        child: Text(
-                          s.axisLabel,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.labelSmall.copyWith(
-                            color: bodyColor,
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 96),
+                          child: Text(
+                            s.axisLabel,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: bodyColor,
+                            ),
                           ),
                         ),
                       ),
                       AppSpacing.hGapXxs,
-                      Text(
-                        _valueTextAt(s, selectedIndex),
-                        key: Key('trend-line-detail-value-${s.id}'),
-                        maxLines: 1,
-                        softWrap: false,
-                        style: AppTypography.labelMedium.copyWith(
-                          color: titleColor,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _valueTextAt(s, selectedIndex),
+                            key: Key('trend-line-detail-value-${s.id}'),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: AppTypography.labelMedium.copyWith(
+                              color: titleColor,
+                            ),
+                          ),
                         ),
                       ),
                     ],

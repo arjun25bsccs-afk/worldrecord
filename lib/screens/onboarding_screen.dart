@@ -87,6 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppTopBar(
         title: 'Salary Scope',
         automaticallyImplyLeading: false,

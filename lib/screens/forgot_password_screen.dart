@@ -292,15 +292,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               isDark: isDark,
             ),
             AppSpacing.vGapMd,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xxs,
+              runSpacing: AppSpacing.xxs,
               children: <Widget>[
-                Flexible(
-                  child: Text(
-                    'Remember your password?',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: bodyColor,
-                    ),
+                Text(
+                  'Remember your password?',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: bodyColor,
                   ),
                 ),
                 AppButton.text(
