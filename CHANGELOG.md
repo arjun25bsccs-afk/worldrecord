@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8ff9a90] - 2026-12-30 10:20:31 IST
+
+- **Progression**: `b9cb1bd` --> `8ff9a90`
+- **Old Commit Hash**: `b9cb1bd`
+- **New Commit Hash**: `8ff9a90`
+- **Timestamp (IST)**: `2026-12-30 10:20:31 IST`
+- **Commit Message**: `feat(profile): add detailed profile screen with editable demo fields and summary`
+
+### Progression Summary
+Implemented M19 (Create profile screen) as a new standalone `ProfileDetailScreen` (`lib/screens/profile_detail_screen.dart`), pushed from `ProfileScreen` via a new `Edit demo profile` button (`profile-detail-button`) and an optional `onOpenProfileDetail` override hook. `ProfileScreen` now keeps session-local `_displayName` and `_email` state, initializes the editor with its current identity and account preferences, syncs saved values back via `ProfileSessionSnapshot`, and restores the defaults on `Reset defaults`; all existing keys, M15 submission hook and tests remain intact and the 5-tab shell is unchanged.
+The new page contains four cards built with canonical `AppCard`, `AppTopBar`, `AppTextField`, `AppDropdownField`, `AppButton` and `SwitchListTile` plus navy/teal/white theme tokens: Editable demo fields (display name, demo email, headline updating the summary live), Professional information (job role, city, experience, company size dropdowns with `KeyedSubtree`/`ValueKey` sync and a local `MarketBenchmark` sample median preview converted to the preferred currency), Account preferences (anonymous sharing, pay alerts and preferred currency), and a live Profile summary hero (initials avatar, identity, headline, professional line, preferences line and offline-only note). Additions include `Save to demo session` and `Reset defaults` buttons; all state is session-local in memory with no network calls, disk persistence or new packages.
+Added `test/profile_detail_screen_test.dart` with 9 tests covering all four sections and defaults, live editable-field/initials updates, professional dropdown + currency preview calculations, preference toggles and reset, save snapshot callback, embedded mode, ProfileScreen push/sync-back and override hook, plus a zero-overflow sweep across 320×568, 360×800, 800×360, 768×1024 and 1440×900 in light and dark themes. Pre-commit verification: `dart format` (0 changed), `flutter analyze` (No issues found), `flutter test` (285/285 passed), `dart run test/models_smoke_test.dart` (passed, 22 sample objects / 8 models).
+
+### Keylogger Report
+The newest local log is `2026-12-30__10-02-55.log` (731 bytes, last written `2026-12-30 10:16:29 IST`, about 4 minutes and 2 seconds before this commit's `10:20:31 IST` timestamp). Its content is a `[Window: WhatsApp - Google Chrome - at 2026-12-30T10:02:55]` `[LCONTROL]c` marker, `[Window: opencode - final app - Visual Studio Code - at 2026-12-30T10:03:15]` with 8 `[LCONTROL]` presses and `v`, `[HOME]`, `[Window: Search - at 2026-12-30T10:12:17] ep`, `[Window: opencode - final app - Visual Studio Code - at 2026-12-30T10:13:38]` with `/m`, 5 `[LCONTROL]` presses, `b` and `[LCONTROL]b`, `[Window: Windows Default Lock Screen - at 2026-12-30T10:16:10]` focus marker, and `[Window: opencode - final app - Visual Studio Code - at 2026-12-30T10:16:28]` with 15 `[LCONTROL]` presses and `b`.
+Since the previous M18 changelog entry recorded `2026-12-30__09-48-00.log` at 1,121 bytes (`09:54:33 IST`), that file grew by 251 bytes to 1,372 bytes (last written `09:58:15 IST`); `2026-12-29__21-04-30.log` (657 bytes) and `2026-12-29__20-03-47.log` (1,312 bytes) remained unchanged.
+No keystrokes in the available logs correspond to writing the M19 Dart source or test files, which were written directly by the coding agent. Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [f3100b1] - 2026-12-30 09:56:46 IST
 
 - **Progression**: `cbbcd8c` --> `f3100b1`
