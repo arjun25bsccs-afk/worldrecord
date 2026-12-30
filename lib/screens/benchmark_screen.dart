@@ -6,6 +6,7 @@ import '../utils/benchmark_form_validators.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
+import 'benchmark_detail_screen.dart';
 import 'negotiation_tips_screen.dart';
 import 'salary_comparison_screen.dart';
 import 'salary_distribution_screen.dart';
@@ -33,6 +34,7 @@ class BenchmarkScreen extends StatefulWidget {
     this.onBenchmarkSubmitted,
     this.onOpenSalaryComparison,
     this.onOpenSalaryDistribution,
+    this.onOpenBenchmarkDetail,
     this.onOpenNegotiationTips,
   });
 
@@ -62,6 +64,11 @@ class BenchmarkScreen extends StatefulWidget {
   /// Defaults to pushing `SalaryDistributionScreen` pre-filled with the
   /// selected role, city, experience and company size.
   final VoidCallback? onOpenSalaryDistribution;
+
+  /// Optional override for opening the M18 detailed benchmark page. Defaults
+  /// to pushing `BenchmarkDetailScreen` pre-filled with the selected segment
+  /// and current valid pay when all form fields are valid.
+  final VoidCallback? onOpenBenchmarkDetail;
 
   /// Optional override for opening the M16 negotiation tips guide. Defaults
   /// to pushing `NegotiationTipsScreen` pre-filled with the selected segment.
@@ -426,6 +433,39 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
           initialExperience: _experience,
           initialCompanySize: _companySize,
           initialReferenceSalary: _validPay,
+        ),
+      ),
+    );
+  }
+
+  void _openBenchmarkDetail() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (!_validateForm()) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Enter a valid current salary before viewing benchmark details.',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
+    if (widget.onOpenBenchmarkDetail != null) {
+      widget.onOpenBenchmarkDetail!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BenchmarkDetailScreen(
+          initialRole: _role,
+          initialLocation: _location,
+          initialExperience: _experience,
+          initialCompanySize: _companySize,
+          initialPay: _validPay,
         ),
       ),
     );
@@ -850,6 +890,13 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
               label: 'Salary vs market ranges',
               isExpanded: true,
               onPressed: _openSalaryComparison,
+            ),
+            AppSpacing.vGapSm,
+            AppButton.outlined(
+              key: const Key('benchmark-detail-button'),
+              label: 'Detailed benchmark',
+              isExpanded: true,
+              onPressed: _openBenchmarkDetail,
             ),
             AppSpacing.vGapSm,
             AppButton.outlined(
