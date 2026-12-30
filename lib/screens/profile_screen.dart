@@ -6,6 +6,7 @@ import '../utils/currency_formatter.dart';
 import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
 import 'anonymous_salary_submission_screen.dart';
+import 'profile_detail_screen.dart';
 
 /// Profile tab: demo identity card, local-only preferences, privacy notice,
 /// anonymous salary submission entry point and Sign out.
@@ -20,6 +21,7 @@ class ProfileScreen extends StatefulWidget {
     this.email = demoEmail,
     this.onSignOut,
     this.onOpenAnonymousSubmission,
+    this.onOpenProfileDetail,
     this.submissionStore,
   });
 
@@ -34,6 +36,11 @@ class ProfileScreen extends StatefulWidget {
   /// Defaults to pushing [AnonymousSalarySubmissionScreen] sharing this
   /// profile's session-local submission store.
   final VoidCallback? onOpenAnonymousSubmission;
+
+  /// Optional override for opening the M19 detailed profile editor. Defaults
+  /// to pushing [ProfileDetailScreen] pre-filled with this profile's current
+  /// session-local values and syncing saved values back here.
+  final VoidCallback? onOpenProfileDetail;
 
   /// Optional externally supplied local-only submission store. When omitted,
   /// ProfileScreen keeps one session-local store across pushes.
@@ -58,12 +65,21 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  late String _displayName;
+  late String _email;
   bool _anonymousSharing = false;
   bool _payAlerts = true;
   String _preferredCurrency = 'INR';
 
   late final AnonymousSubmissionStore _submissionStore =
       widget.submissionStore ?? AnonymousSubmissionStore();
+
+  @override
+  void initState() {
+    super.initState();
+    _displayName = widget.userName;
+    _email = widget.email;
+  }
 
   void _openAnonymousSubmission() {
     if (widget.onOpenAnonymousSubmission != null) {
@@ -98,8 +114,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
   }
 
+  void _openProfileDetail() {
+    if (widget.onOpenProfileDetail != null) {
+      widget.onOpenProfileDetail!();
+      return;
+    }
+    Navigator.of(context)
+        .push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileDetailScreen(
+          initialDisplayName: _displayName,
+          initialEmail: _email,
+          initialAnonymousSharing: _anonymousSharing,
+          initialPayAlerts: _payAlerts,
+          initialPreferredCurrency: _preferredCurrency,
+          onSave: (ProfileSessionSnapshot snapshot) {
+            if (mounted) {
+              setState(() {
+                _displayName = snapshot.displayName;
+                _email = snapshot.email;
+                _anonymousSharing = snapshot.anonymousSharing;
+                _payAlerts = snapshot.payAlerts;
+                _preferredCurrency = snapshot.preferredCurrency;
+              });
+            }
+          },
+        ),
+      ),
+    )
+        .then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   void _resetPreferences() {
     setState(() {
+      _displayName = widget.userName;
+      _email = widget.email;
       _anonymousSharing = false;
       _payAlerts = true;
       _preferredCurrency = 'INR';
@@ -172,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      ProfileScreen.initialsFor(widget.userName),
+                      ProfileScreen.initialsFor(_displayName),
                       style: AppTypography.titleLarge.copyWith(
                         color: accentText,
                       ),
@@ -184,7 +235,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          widget.userName,
+                          _displayName,
                           key: const Key('profile-name-text'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -194,7 +245,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         AppSpacing.vGapXxs,
                         Text(
-                          widget.email,
+                          _email,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.bodySmall.copyWith(
@@ -215,6 +266,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ],
               ),
+            ),
+            AppSpacing.vGapMd,
+
+            AppButton.outlined(
+              key: const Key('profile-detail-button'),
+              label: 'Edit demo profile',
+              isExpanded: true,
+              onPressed: _openProfileDetail,
             ),
             AppSpacing.vGapMd,
 
