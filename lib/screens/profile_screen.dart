@@ -7,6 +7,7 @@ import '../utils/market_benchmark.dart';
 import '../widgets/widgets.dart';
 import 'anonymous_salary_submission_screen.dart';
 import 'profile_detail_screen.dart';
+import 'settings_screen.dart';
 
 /// Profile tab: demo identity card, local-only preferences, privacy notice,
 /// anonymous salary submission entry point and Sign out.
@@ -22,7 +23,10 @@ class ProfileScreen extends StatefulWidget {
     this.onSignOut,
     this.onOpenAnonymousSubmission,
     this.onOpenProfileDetail,
+    this.onOpenSettings,
     this.submissionStore,
+    this.initialThemeMode = ThemeMode.system,
+    this.onThemeModeChanged,
   });
 
   static const String demoEmail = 'demo@salaryscope.app';
@@ -42,9 +46,18 @@ class ProfileScreen extends StatefulWidget {
   /// session-local values and syncing saved values back here.
   final VoidCallback? onOpenProfileDetail;
 
+  /// Optional override for opening the M20 settings screen.
+  final VoidCallback? onOpenSettings;
+
   /// Optional externally supplied local-only submission store. When omitted,
   /// ProfileScreen keeps one session-local store across pushes.
   final AnonymousSubmissionStore? submissionStore;
+
+  /// Initial theme mode shown in the settings screen.
+  final ThemeMode initialThemeMode;
+
+  /// Called when theme mode is changed from settings.
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
 
   static String initialsFor(String name) {
     final List<String> parts = name
@@ -70,6 +83,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _anonymousSharing = false;
   bool _payAlerts = true;
   String _preferredCurrency = 'INR';
+  late ThemeMode _themeMode;
+  bool _marketUpdates = true;
+  bool _negotiationReminders = false;
+  bool _weeklyDigest = false;
 
   late final AnonymousSubmissionStore _submissionStore =
       widget.submissionStore ?? AnonymousSubmissionStore();
@@ -79,6 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _displayName = widget.userName;
     _email = widget.email;
+    _themeMode = widget.initialThemeMode;
   }
 
   void _openAnonymousSubmission() {
@@ -147,6 +165,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  void _openSettings() {
+    if (widget.onOpenSettings != null) {
+      widget.onOpenSettings!();
+      return;
+    }
+    Navigator.of(context)
+        .push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(
+          initialThemeMode: _themeMode,
+          initialPayAlerts: _payAlerts,
+          initialMarketUpdates: _marketUpdates,
+          initialNegotiationReminders: _negotiationReminders,
+          initialWeeklyDigest: _weeklyDigest,
+          onThemeModeChanged: (ThemeMode mode) {
+            if (mounted) setState(() => _themeMode = mode);
+            widget.onThemeModeChanged?.call(mode);
+          },
+          onSave: (SettingsSessionSnapshot snapshot) {
+            if (mounted) {
+              setState(() {
+                _themeMode = snapshot.themeMode;
+                _payAlerts = snapshot.payAlerts;
+                _marketUpdates = snapshot.marketUpdates;
+                _negotiationReminders = snapshot.negotiationReminders;
+                _weeklyDigest = snapshot.weeklyDigest;
+              });
+            }
+          },
+          onResetDemoSession: () {
+            if (mounted) {
+              setState(() {
+                _themeMode = ThemeMode.system;
+                _payAlerts = true;
+                _marketUpdates = true;
+                _negotiationReminders = false;
+                _weeklyDigest = false;
+              });
+            }
+            widget.onThemeModeChanged?.call(ThemeMode.system);
+          },
+          onOpenProfileDetail: () {
+            Navigator.of(context).pop();
+            _openProfileDetail();
+          },
+          onSignOut: () {
+            Navigator.of(context).pop();
+            _handleSignOut();
+          },
+        ),
+      ),
+    )
+        .then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   void _resetPreferences() {
     setState(() {
       _displayName = widget.userName;
@@ -154,7 +229,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _anonymousSharing = false;
       _payAlerts = true;
       _preferredCurrency = 'INR';
+      _themeMode = ThemeMode.system;
+      _marketUpdates = true;
+      _negotiationReminders = false;
+      _weeklyDigest = false;
     });
+    widget.onThemeModeChanged?.call(ThemeMode.system);
     _showSnackBar('Demo preferences reset to defaults.');
   }
 
@@ -254,7 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         AppSpacing.vGapXs,
                         Text(
-                          'Demo account · Offline only',
+                          'Demo account A� Offline only',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
@@ -274,6 +354,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               label: 'Edit demo profile',
               isExpanded: true,
               onPressed: _openProfileDetail,
+            ),
+            AppSpacing.vGapSm,
+            AppButton.outlined(
+              key: const Key('profile-settings-button'),
+              label: 'Settings',
+              icon: Icons.settings_outlined,
+              isExpanded: true,
+              onPressed: _openSettings,
             ),
             AppSpacing.vGapMd,
 
@@ -309,7 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Demo toggle only · nothing is uploaded',
+                      'Demo toggle only A� nothing is uploaded',
                       style: AppTypography.bodySmall.copyWith(
                         color: bodyColor,
                       ),

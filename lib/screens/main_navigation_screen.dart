@@ -11,8 +11,8 @@ import 'trends_screen.dart';
 
 /// Primary post-login navigation shell for Salary Scope.
 ///
-/// Owns the five app destinations — **Home, Benchmark, Compare, Trends and
-/// Profile** — from a single [navItems] list rendered through [AppBottomNav]
+/// Owns the five app destinations �?" **Home, Benchmark, Compare, Trends and
+/// Profile** �?" from a single [navItems] list rendered through [AppBottomNav]
 /// on compact screens (`< 840px`) and [AppNavigationRail] on wide screens.
 ///
 /// Usability & state preservation:
@@ -32,6 +32,8 @@ class MainNavigationScreen extends StatefulWidget {
     this.userName = 'Arjun',
     this.onDestinationSelected,
     this.onSignOut,
+    this.initialThemeMode = ThemeMode.system,
+    this.onThemeModeChanged,
   });
 
   static const int homeIndex = 0;
@@ -80,6 +82,12 @@ class MainNavigationScreen extends StatefulWidget {
 
   /// Called when the user confirms Sign out on the Profile tab.
   final VoidCallback? onSignOut;
+
+  /// Initial theme mode passed through to Profile/Settings.
+  final ThemeMode initialThemeMode;
+
+  /// Called when theme mode is changed from Settings.
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
 
   @override
   State<MainNavigationScreen> createState() => MainNavigationScreenState();
@@ -200,6 +208,8 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
         userName: widget.userName,
         scrollController: _scrollControllers[MainNavigationScreen.profileIndex],
         onSignOut: widget.onSignOut,
+        initialThemeMode: widget.initialThemeMode,
+        onThemeModeChanged: widget.onThemeModeChanged,
       ),
     ];
   }

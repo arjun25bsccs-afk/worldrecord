@@ -23,7 +23,7 @@ void main() {
 /// replaces itself with [postLoginBuilder] (defaulting to [MainNavigationScreen])
 /// on sign-in so Back does not return to the login form. Pass
 /// [postSplashBuilder] or [postLoginBuilder] to override those destinations.
-class SalaryScopeApp extends StatelessWidget {
+class SalaryScopeApp extends StatefulWidget {
   const SalaryScopeApp({
     super.key,
     this.postSplashBuilder,
@@ -42,16 +42,28 @@ class SalaryScopeApp extends StatelessWidget {
   final WidgetBuilder? postLoginBuilder;
 
   @override
+  State<SalaryScopeApp> createState() => _SalaryScopeAppState();
+}
+
+class _SalaryScopeAppState extends State<SalaryScopeApp> {
+  ThemeMode _themeMode = ThemeMode.system;
+
+  void _setThemeMode(ThemeMode mode) {
+    if (_themeMode == mode) return;
+    setState(() => _themeMode = mode);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Salary Scope',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: _themeMode,
       home: SplashScreen(
-        duration: splashDuration ?? const Duration(milliseconds: 1600),
-        nextScreenBuilder: postSplashBuilder ?? _buildOnboarding,
+        duration: widget.splashDuration ?? const Duration(milliseconds: 1600),
+        nextScreenBuilder: widget.postSplashBuilder ?? _buildOnboarding,
       ),
     );
   }
@@ -87,7 +99,7 @@ class SalaryScopeApp extends StatelessWidget {
                 Navigator.of(registerContext).maybePop();
               },
               nextScreenBuilder: (BuildContext dashboardContext) =>
-                  postLoginBuilder?.call(dashboardContext) ??
+                  widget.postLoginBuilder?.call(dashboardContext) ??
                   _buildDashboard(dashboardContext),
             ),
             settings: const RouteSettings(name: '/register'),
@@ -95,13 +107,15 @@ class SalaryScopeApp extends StatelessWidget {
         );
       },
       nextScreenBuilder: (BuildContext dashboardContext) =>
-          postLoginBuilder?.call(dashboardContext) ??
+          widget.postLoginBuilder?.call(dashboardContext) ??
           _buildDashboard(dashboardContext),
     );
   }
 
   Widget _buildDashboard(BuildContext context) {
     return MainNavigationScreen(
+      initialThemeMode: _themeMode,
+      onThemeModeChanged: _setThemeMode,
       onSignOut: () {
         Navigator.of(context).pushAndRemoveUntil<void>(
           AppPageRoutes.fade<void>(
