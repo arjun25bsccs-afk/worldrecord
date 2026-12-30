@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/sample_data_repository.dart';
 import '../models/models.dart';
 import '../theme/theme.dart';
 import '../utils/benchmark_form_validators.dart';
@@ -81,6 +82,15 @@ class BenchmarkScreen extends StatefulWidget {
 class _BenchmarkScreenState extends State<BenchmarkScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _payController = TextEditingController();
+  final TextEditingController _roleSearchController = TextEditingController();
+  final TextEditingController _benchmarkSearchController =
+      TextEditingController();
+
+  String _roleQuery = '';
+  String _benchmarkQuery = '';
+  JobRoleSortOrder _roleSort = JobRoleSortOrder.defaultOrder;
+  SalaryBenchmarkSortOrder _benchmarkSort =
+      SalaryBenchmarkSortOrder.defaultOrder;
 
   late String _roleId;
   late String _locationId;
@@ -138,6 +148,8 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
   @override
   void dispose() {
     _payController.dispose();
+    _roleSearchController.dispose();
+    _benchmarkSearchController.dispose();
     super.dispose();
   }
 
@@ -288,6 +300,292 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
       _payController.text = _validPay.round().toString();
       _lastRunResult = null;
     });
+  }
+
+  void _selectDirectoryRole(JobRole role) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _roleId = role.id);
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Role selected: ${role.title} (offline sample).'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _applyBenchmarkItem(SalaryBenchmarkItem item) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _roleId = item.role.id;
+      _locationId = item.location.id;
+      _experienceMinYears = item.experience.minYears;
+      _sizeId = item.companySize.id;
+      _validPay = item.range.median;
+      _payController.text = item.range.median.round().toString();
+    });
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Benchmark loaded: ${item.role.title} in ${item.location.city}.',
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _resetRoleListControls() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _roleSearchController.clear();
+      _roleQuery = '';
+      _roleSort = JobRoleSortOrder.defaultOrder;
+    });
+  }
+
+  void _resetBenchmarkListControls() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _benchmarkSearchController.clear();
+      _benchmarkQuery = '';
+      _benchmarkSort = SalaryBenchmarkSortOrder.defaultOrder;
+    });
+  }
+
+  List<JobRole> get _visibleRoles => SampleDataRepository.queryJobRoles(
+        query: _roleQuery,
+        sort: _roleSort,
+        referenceLocation: _location,
+      );
+
+  List<SalaryBenchmarkItem> get _visibleBenchmarks =>
+      SampleDataRepository.querySalaryBenchmarks(
+        query: _benchmarkQuery,
+        sort: _benchmarkSort,
+      );
+
+  Widget _buildRoleDirectorySection({
+    required Color titleColor,
+    required Color bodyColor,
+    required Color accentText,
+  }) {
+    final List<JobRole> roles = _visibleRoles;
+    return AppCard.outlined(
+      key: const Key('benchmark-roles-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Job roles',
+                  style: AppTypography.titleMedium.copyWith(
+                    color: titleColor,
+                  ),
+                ),
+              ),
+              AppButton.text(
+                key: const Key('benchmark-role-filter-reset'),
+                label: 'Reset roles',
+                isCompact: true,
+                onPressed: _resetRoleListControls,
+              ),
+            ],
+          ),
+          Text(
+            '${roles.length} of ${SampleDataRepository.jobRoles.length} roles · '
+            '${_location.city} medians',
+            key: const Key('benchmark-role-count'),
+            style: AppTypography.bodySmall.copyWith(color: bodyColor),
+          ),
+          AppSpacing.vGapXs,
+          AppTextField.search(
+            key: const Key('benchmark-role-search'),
+            controller: _roleSearchController,
+            hint: 'Search roles, teams or levels',
+            onChanged: (String value) => setState(() => _roleQuery = value),
+          ),
+          AppSpacing.vGapXs,
+          KeyedSubtree(
+            key: const Key('benchmark-role-sort-dropdown'),
+            child: AppDropdownField<JobRoleSortOrder>(
+              key: ValueKey<String>(
+                'benchmark-role-sort-${_roleSort.name}',
+              ),
+              label: 'Sort roles by',
+              initialValue: _roleSort,
+              options: const <AppDropdownOption<JobRoleSortOrder>>[
+                AppDropdownOption<JobRoleSortOrder>(
+                  value: JobRoleSortOrder.defaultOrder,
+                  label: 'Curated role order',
+                ),
+                AppDropdownOption<JobRoleSortOrder>(
+                  value: JobRoleSortOrder.titleAscending,
+                  label: 'Role A–Z',
+                ),
+                AppDropdownOption<JobRoleSortOrder>(
+                  value: JobRoleSortOrder.titleDescending,
+                  label: 'Role Z–A',
+                ),
+                AppDropdownOption<JobRoleSortOrder>(
+                  value: JobRoleSortOrder.medianPayDescending,
+                  label: 'Highest median pay',
+                ),
+                AppDropdownOption<JobRoleSortOrder>(
+                  value: JobRoleSortOrder.medianPayAscending,
+                  label: 'Lowest median pay',
+                ),
+              ],
+              onChanged: (JobRoleSortOrder? value) {
+                if (value != null) {
+                  setState(() => _roleSort = value);
+                }
+              },
+            ),
+          ),
+          AppSpacing.vGapSm,
+          if (roles.isEmpty)
+            _EmptyFilterResult(
+              key: const Key('benchmark-roles-empty'),
+              message: 'No job roles match your search.',
+              actionLabel: 'Clear role filters',
+              onAction: _resetRoleListControls,
+            )
+          else
+            for (int i = 0; i < roles.length; i++) ...<Widget>[
+              if (i > 0) AppSpacing.vGapXs,
+              _RoleDirectoryItemCard(
+                key: Key('benchmark-role-item-${roles[i].id}'),
+                role: roles[i],
+                referenceRange: MarketBenchmark.rangeFor(
+                  role: roles[i],
+                  location: _location,
+                ),
+                cityName: _location.city,
+                selected: roles[i].id == _roleId,
+                titleColor: titleColor,
+                bodyColor: bodyColor,
+                accentColor: accentText,
+                onTap: () => _selectDirectoryRole(roles[i]),
+              ),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBenchmarkListSection({
+    required Color titleColor,
+    required Color bodyColor,
+    required Color accentText,
+  }) {
+    final List<SalaryBenchmarkItem> items = _visibleBenchmarks;
+    return AppCard.outlined(
+      key: const Key('benchmark-salary-list-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Salary benchmarks',
+                  style: AppTypography.titleMedium.copyWith(
+                    color: titleColor,
+                  ),
+                ),
+              ),
+              AppButton.text(
+                key: const Key('benchmark-salary-filter-reset'),
+                label: 'Reset list',
+                isCompact: true,
+                onPressed: _resetBenchmarkListControls,
+              ),
+            ],
+          ),
+          Text(
+            '${items.length} of ${SampleDataRepository.salaryBenchmarks.length} '
+            'benchmarks · Local sample bands',
+            key: const Key('benchmark-salary-count'),
+            style: AppTypography.bodySmall.copyWith(color: bodyColor),
+          ),
+          AppSpacing.vGapXs,
+          AppTextField.search(
+            key: const Key('benchmark-salary-search'),
+            controller: _benchmarkSearchController,
+            hint: 'Search benchmark by role, city or currency',
+            onChanged: (String value) =>
+                setState(() => _benchmarkQuery = value),
+          ),
+          AppSpacing.vGapXs,
+          KeyedSubtree(
+            key: const Key('benchmark-salary-sort-dropdown'),
+            child: AppDropdownField<SalaryBenchmarkSortOrder>(
+              key: ValueKey<String>(
+                'benchmark-salary-sort-${_benchmarkSort.name}',
+              ),
+              label: 'Sort benchmarks by',
+              initialValue: _benchmarkSort,
+              options: const <AppDropdownOption<SalaryBenchmarkSortOrder>>[
+                AppDropdownOption<SalaryBenchmarkSortOrder>(
+                  value: SalaryBenchmarkSortOrder.defaultOrder,
+                  label: 'Curated benchmark order',
+                ),
+                AppDropdownOption<SalaryBenchmarkSortOrder>(
+                  value: SalaryBenchmarkSortOrder.medianHighToLow,
+                  label: 'Median: high to low',
+                ),
+                AppDropdownOption<SalaryBenchmarkSortOrder>(
+                  value: SalaryBenchmarkSortOrder.medianLowToHigh,
+                  label: 'Median: low to high',
+                ),
+                AppDropdownOption<SalaryBenchmarkSortOrder>(
+                  value: SalaryBenchmarkSortOrder.roleAscending,
+                  label: 'Benchmark role (A–Z)',
+                ),
+                AppDropdownOption<SalaryBenchmarkSortOrder>(
+                  value: SalaryBenchmarkSortOrder.cityAscending,
+                  label: 'Benchmark city (A–Z)',
+                ),
+              ],
+              onChanged: (SalaryBenchmarkSortOrder? value) {
+                if (value != null) {
+                  setState(() => _benchmarkSort = value);
+                }
+              },
+            ),
+          ),
+          AppSpacing.vGapSm,
+          if (items.isEmpty)
+            _EmptyFilterResult(
+              key: const Key('benchmark-salary-empty'),
+              message: 'No salary benchmarks match your search.',
+              actionLabel: 'Clear benchmark filters',
+              onAction: _resetBenchmarkListControls,
+            )
+          else
+            for (int i = 0; i < items.length; i++) ...<Widget>[
+              if (i > 0) AppSpacing.vGapXs,
+              _BenchmarkListItemCard(
+                key: Key('benchmark-item-${items[i].id}'),
+                item: items[i],
+                selected: items[i].role.id == _roleId &&
+                    items[i].location.id == _locationId,
+                titleColor: titleColor,
+                bodyColor: bodyColor,
+                accentColor: accentText,
+                onTap: () => _applyBenchmarkItem(items[i]),
+              ),
+            ],
+        ],
+      ),
+    );
   }
 
   bool _validateForm() {
@@ -544,6 +842,22 @@ class _BenchmarkScreenState extends State<BenchmarkScreen> {
               'Benchmark your current salary by job role, city, experience and '
               'company size using bundled offline sample data.',
               style: AppTypography.bodyMedium.copyWith(color: bodyColor),
+            ),
+            AppSpacing.vGapMd,
+
+            // Searchable & sortable job roles (M22, local sample data)
+            _buildRoleDirectorySection(
+              titleColor: titleColor,
+              bodyColor: bodyColor,
+              accentText: accentText,
+            ),
+            AppSpacing.vGapMd,
+
+            // Searchable & sortable salary benchmark list (M22)
+            _buildBenchmarkListSection(
+              titleColor: titleColor,
+              bodyColor: bodyColor,
+              accentText: accentText,
             ),
             AppSpacing.vGapMd,
 
@@ -1011,6 +1325,179 @@ class _SamplePresetCard extends StatelessWidget {
               style: AppTypography.bodySmall.copyWith(color: bodyColor),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RoleDirectoryItemCard extends StatelessWidget {
+  const _RoleDirectoryItemCard({
+    super.key,
+    required this.role,
+    required this.referenceRange,
+    required this.cityName,
+    required this.selected,
+    required this.titleColor,
+    required this.bodyColor,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final JobRole role;
+  final SalaryRange referenceRange;
+  final String cityName;
+  final bool selected;
+  final Color titleColor;
+  final Color bodyColor;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      variant: selected ? AppCardVariant.accent : AppCardVariant.outlined,
+      onTap: onTap,
+      semanticLabel: 'Select role ${role.title}',
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  role.title,
+                  style: AppTypography.titleSmall.copyWith(color: titleColor),
+                ),
+              ),
+              if (selected) ...<Widget>[
+                AppSpacing.hGapXs,
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: accentColor,
+                ),
+              ],
+            ],
+          ),
+          AppSpacing.vGapXxs,
+          Text(
+            '${role.family} · ${role.level}',
+            style: AppTypography.bodySmall.copyWith(color: bodyColor),
+          ),
+          AppSpacing.vGapXxs,
+          Text(
+            'Median in $cityName: ${CurrencyFormatter.full(referenceRange.median, referenceRange.currency)}',
+            style: AppTypography.labelMedium.copyWith(color: accentColor),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BenchmarkListItemCard extends StatelessWidget {
+  const _BenchmarkListItemCard({
+    super.key,
+    required this.item,
+    required this.selected,
+    required this.titleColor,
+    required this.bodyColor,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final SalaryBenchmarkItem item;
+  final bool selected;
+  final Color titleColor;
+  final Color bodyColor;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final String currency = item.range.currency;
+    return AppCard(
+      variant: selected ? AppCardVariant.accent : AppCardVariant.outlined,
+      onTap: onTap,
+      semanticLabel: 'Benchmark ${item.role.title} in ${item.location.city}',
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  '${item.role.title} · ${item.location.city}',
+                  style: AppTypography.titleSmall.copyWith(color: titleColor),
+                ),
+              ),
+              if (selected) ...<Widget>[
+                AppSpacing.hGapXs,
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: accentColor,
+                ),
+              ],
+            ],
+          ),
+          AppSpacing.vGapXxs,
+          Text(
+            '${item.location.country} · ${item.experience.displayName} · $currency',
+            style: AppTypography.bodySmall.copyWith(color: bodyColor),
+          ),
+          AppSpacing.vGapXxs,
+          Text(
+            'Median ${CurrencyFormatter.full(item.range.median, currency)} · '
+            'Band ${CurrencyFormatter.compact(item.range.min, currency)}–${CurrencyFormatter.compact(item.range.max, currency)}',
+            style: AppTypography.labelMedium.copyWith(color: accentColor),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyFilterResult extends StatelessWidget {
+  const _EmptyFilterResult({
+    super.key,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color bodyColor =
+        isDark ? AppColors.textSecondaryOnDark : AppColors.textSecondary;
+
+    return AppCard.outlined(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            message,
+            style: AppTypography.bodyMedium.copyWith(color: bodyColor),
+          ),
+          AppSpacing.vGapXs,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppButton.text(
+              label: actionLabel,
+              isCompact: true,
+              onPressed: onAction,
+            ),
+          ),
         ],
       ),
     );
