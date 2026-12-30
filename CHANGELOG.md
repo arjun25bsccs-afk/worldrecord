@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f3100b1] - 2026-12-30 09:56:46 IST
+
+- **Progression**: `cbbcd8c` --> `f3100b1`
+- **Old Commit Hash**: `cbbcd8c`
+- **New Commit Hash**: `f3100b1`
+- **Timestamp (IST)**: `2026-12-30 09:56:46 IST`
+- **Commit Message**: `feat(benchmark): add detailed benchmark screen`
+
+### Progression Summary
+Implemented M18 (Create detailed benchmark screen) offline-first in Flutter with `material_ui` by adding a new standalone `BenchmarkDetailScreen` (`lib/screens/benchmark_detail_screen.dart`), reachable from `BenchmarkScreen` via a new `Detailed benchmark` button (`benchmark-detail-button`) and an optional `onOpenBenchmarkDetail` override hook; the form is validated before navigation, and the pushed page receives the selected role, city, experience, company size and current valid pay (defaulting to the segment median when omitted or invalid). The standalone screen renders its own `Scaffold` and `AppTopBar` (or only the scrollable body when `embedded` is true) and is never a sixth bottom-nav destination.
+The page contains five detailed sections built from canonical `AppCard`, `AppTopBar`, `MarketIndicatorBadge` and `SalaryRangeBar` components with navy/teal/white tokens: Role information (hero with level, position and confidence badges plus title, family, level, description and segment line), Salary range (median headline, minimum/median/maximum rows, position bar and sample count), Comparison indicators (active Below market / Market range / Above market tile highlighted via `MarketSalaryIndicator.fromSalary`, plus pay used, vs median and estimated percentile), Experience details (experience band, company size, location and cost of living index), and Related insights (sample records, confidence, range spread, sample annual growth and illustrative offline FX summary). All figures derive deterministically from `sample_data.dart`, `MarketBenchmark`, `CurrencyFormatter` and `SalaryComparisonData`; no network calls or new packages.
+Added `test/benchmark_detail_screen_test.dart` with 7 tests covering all five sections and default INR figures, active indicator transitions above/below the range, segment/currency updates (London/GBP), embedded mode, BenchmarkScreen push and override hook, and a zero-overflow sweep across 320×568, 360×800, 800×360, 768×1024 and 1440×900 in light and dark themes. A narrow 320px overflow on the new button's icon + long label was caught by the shell sweep and fixed by removing the button icon. Pre-commit verification: `dart format` (0 changed), `flutter analyze` (No issues found), `flutter test` (276/276 passed), `dart run test/models_smoke_test.dart` (passed, 22 sample objects / 8 models).
+
+### Keylogger Report
+The newest local log is `2026-12-30__09-48-00.log` (1,121 bytes, last written `2026-12-30 09:54:33 IST`, about 2 minutes and 13 seconds before this commit's `09:56:46 IST` timestamp). Its content is a `[Window: opencode - final app - Visual Studio Code - at 2026-12-30T09:48:00]` focus marker with 14 backspaces, `[Window: Search - at 2026-12-30T09:48:36] W`, `[Window: opencode - final app - Visual Studio Code - at 2026-12-30T09:49:06]` with 19 `[LCONTROL]` presses and `B`, `[Window: Search - at 2026-12-30T09:49:14] W`, `[Window: opencode - final app - Visual Studio Code - at 2026-12-30T09:51:33]` with `[LCONTROL]BCOMMIT`, 11 backspaces, `[CAPSLOCK]v`, a backspace and `commit`, `[Window: New Tab - Google Chrome - at 2026-12-30T09:53:09]` with `waht[BACKSPACE][BACKSPACE]\[BACKSPACE][BACKSPACE]ha`, `[Window: Quick settings - at 2026-12-30T09:54:05]` with `12345678`, and `[Window: opencode - final app - Visual Studio Code - at 2026-12-30T09:54:33]` with `[LCONTROL]b`.
+A new log `2026-12-29__21-04-30.log` (657 bytes, last written `2026-12-29 21:19:44 IST`) also appeared after the M17 changelog entry; the previous logs `2026-12-29__20-03-47.log` (1,312 bytes, `20:59:42 IST`) and `2026-12-29__19-02-54.log` (2,132 bytes) remained unchanged.
+No keystrokes in the available logs correspond to writing the M18 Dart source or test files, which were written directly by the coding agent; the only commit-related text present is the `COMMIT`/`commit` fragment matching the user's `commit` request.
+Keylogger logs remain local-only and were not staged or committed.
+
+---
+
 ## [c9dd12b] - 2026-12-29 21:02:05 IST
 
 - **Progression**: `7795609` --> `c9dd12b`
